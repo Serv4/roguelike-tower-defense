@@ -15,6 +15,39 @@ Massstab fuer alles UI-Seitige: `templates/ui-vorlagen.html` Variante **C**.
       Kompaktform. Gespeichert als Team-Create-**Version 1500**.
       **Noch nicht publiziert** - Spieler sehen es erst nach dem Publish.
 
+## UI-Pass Template C (2026-12-11, in Studio, nicht publiziert)
+
+Backup vorher: `ServerStorage.UIBackup_2026-12-11_ui`. Status je Punkt:
+**live geprueft** = im Playtest per Screenshot bestaetigt, **Code** = kompiliert,
+Playtest steht noch aus.
+
+- [x] **Graue Familie entfernt** (live geprueft). `HudStyle`: Neutral-Akzent
+      wird zu Flaeche `#26263A` + Bronze-Rahmen (`surfaceOf`/`borderOf`,
+      `HudStyle.BorderOf`). In `StarterGui.GameUI` gebacken (26 Elemente).
+      `DetailsToggle`/Results-Toggle mit OutlineText statt TextDim,
+      AutoStart-Rahmen bronze.
+- [x] **Button-Radius 8 -> 6** wie CLAUDE.md (34 Solid-Buttons gebacken,
+      `HudStyle.Button` Default-Corner = PLATE_CORNER).
+- [x] **Tower-Fenster als Komponenten** (live geprueft). Stat-Karten
+      (Icon / Grade / `57 -> 77` / gruenes Delta) statt Textblock, Legende raus,
+      Upgrade in die Fusszeile neben Pick Up/Delete, rote Need-Zeile,
+      RarityBadge im Portrait, Fenster mittig.
+- [x] **1x/3x als Segmented Control** (live geprueft): ein Bronze-Rahmen,
+      aktives Segment gold mit schwarzer Schrift, keine Luecke.
+- [x] **Gold-Pill** Zahl linksbuendig neben der Muenze (live geprueft).
+- [x] **WaveBar** zentriert, opake Spur, Wellenfarbe statt Rot, versteckt
+      bei 0 Gegnern (live geprueft).
+- [ ] **Start-Wave-Label** feste Groessen 22 (bereit) / 16 (laeuft),
+      kein Umbruch (Code).
+- [ ] **RunSummary** Tiles als umbrechende Liste ohne leere Zelle, Hoehe
+      passt sich an, Close-Button rund wie im Tower-Fenster (Code).
+- [ ] **Daily-Fenster** einheitlich bronze, heute gold (Code).
+- [ ] **Hotbar-Slots** Zahl/Grades/Haken in passenden Boxen, Trenner
+      dim, leere Slots mit Bronze-Tint (Code).
+- [ ] **Icons** 27 PNGs aus Template C gerendert (`tools/render_icons.py`,
+      `assets/icons/c/`). Upload erst nach Jans Ja.
+- [ ] Galaxy-A06-Check (Lobby + Run, Touch-Ziele >= 44 px) steht aus.
+
 ## Hoch
 
 - [ ] **Emoji-Iconset ersetzen.** Statusleiste, linke Schiene, Daily-Fenster und
