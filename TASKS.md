@@ -37,16 +37,31 @@ Playtest steht noch aus.
 - [x] **Gold-Pill** Zahl linksbuendig neben der Muenze (live geprueft).
 - [x] **WaveBar** zentriert, opake Spur, Wellenfarbe statt Rot, versteckt
       bei 0 Gegnern (live geprueft).
-- [ ] **Start-Wave-Label** feste Groessen 22 (bereit) / 16 (laeuft),
-      kein Umbruch (Code).
+- [x] **Start-Wave-Label** feste Groessen 22 (bereit) / 16 (laeuft),
+      kein Umbruch (live geprueft, TextFits in beiden Zustaenden).
 - [ ] **RunSummary** Tiles als umbrechende Liste ohne leere Zelle, Hoehe
-      passt sich an, Close-Button rund wie im Tower-Fenster (Code).
-- [ ] **Daily-Fenster** einheitlich bronze, heute gold (Code).
-- [ ] **Hotbar-Slots** Zahl/Grades/Haken in passenden Boxen, Trenner
-      dim, leere Slots mit Bronze-Tint (Code).
+      passt sich an, Close-Button rund wie im Tower-Fenster (Code; live nur
+      ueber End Run erreichbar, das den Run beendet).
+- [x] **Daily-Fenster** einheitlich bronze, heute gold (live geprueft,
+      PC + A06).
+- [x] **Hotbar-Slots** Zahl/Grades/Haken in passenden Boxen, Trenner
+      entfernt, leere Slots mit Bronze-Tint (live geprueft). Erster Versuch
+      hat `</font>` zerschossen, Ersetzung laeuft jetzt nur zwischen Tags.
 - [ ] **Icons** 27 PNGs aus Template C gerendert (`tools/render_icons.py`,
       `assets/icons/c/`). Upload erst nach Jans Ja.
-- [ ] Galaxy-A06-Check (Lobby + Run, Touch-Ziele >= 44 px) steht aus.
+- [x] **Galaxy-A06-Check** (Viewport 705x338, UIScale 0.72): Lobby + Run
+      ohne Ueberlauf, keine Skriptfehler. Tower-Fenster auf dem Handy nicht
+      geoeffnet bekommen (Klick auf den Testturm ohne Wirkung).
+- [ ] **Touch-Ziele unter 44 px auf A06:** Daily/Codes 146x31,
+      Daily-Close 21x21, Claim 201x31, MoreFlyout-Icons 33x33,
+      DevPanel 33x33, ResumeBanner 187x34. Ursache: GameUI-UIScale 0.72
+      verkleinert die 44-Offset-Buttons; `TouchTargets` rechnet in Offset.
+      Umgesetzt (Code, Playtest offen): `HudStyle.TouchHit` (unsichtbare
+      HitArea auf 44 echte px, nur Touch), genutzt fuer Claim, Daily-/Codes-
+      Close und die Icon-Leiste (nur Hoehe); Growth-Rail wird auf Touch auf
+      44 echte px vergroessert und neu gestapelt. Offen: DevPanel,
+      ResumeBanner, Icon-Breite.
+- [ ] **DevPanel-Hammer ueberdeckt auf A06 die Lebens-Pill** (oben links).
 
 ## Hoch
 
