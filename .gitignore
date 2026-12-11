@@ -1,0 +1,8 @@
+# Place-Dateien und Exporte werden nicht versioniert
+*.rbxl
+*.rbxl.lock
+exports/
+
+# System
+.DS_Store
+Thumbs.db

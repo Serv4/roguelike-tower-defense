@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roguelike TD Audit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an honest audit for the developer, conclusion first, then evidence
+   IDEA a medicine-box style label: findings sorted like a prescription, dose = priority
+   PICTURE scorecard of eight areas as long bars, beside the live genre chart
+   COLOUR white ground, black ink, emerald for strengths, pale pink block, red for critical
+   TYPE Schibsted Grotesk 800 headings + Schibsted Grotesk text
+   LAYOUT title full width; scorecard (pink block) and key figures (emerald block) side by side; stacked on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0b0b,#e8f3ee);--mut:light-dark(#4a4f4c,#9fb5aa);--em:light-dark(#00a86b,#2fd08f);--emk:light-dark(#00804f,#5fe0aa);--pink:light-dark(#ffd6e0,#3a1d26);--red:light-dark(#d7263d,#ff6b7d);--amb:light-dark(#b86e00,#ffb547);--line:light-dark(#dcdcdc,#1f3a2e);--card:light-dark(#f6f7f6,#0a2018)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:24ch}
+h2{font-weight:800;font-size:clamp(24px,2.8vw,32px);line-height:1.1;letter-spacing:-.015em;margin:0 0 10px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px;font-weight:800}
+p{margin:0 0 12px;max-width:70ch}
+.lede{font-size:18px;max-width:62ch}
+.mut{color:var(--mut)}
+.small{font-size:13px}
+a{color:var(--emk)}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);border-block:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;padding:10px 14px;border-radius:999px;border:1px solid var(--line);min-height:44px;display:inline-flex;align-items:center}
+nav.scroll a:hover,nav.scroll a:focus-visible{border-color:var(--em);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0;margin-top:22px}
+.score{background:var(--pink);padding:22px}
+.figs{background:var(--em);color:#04140d;padding:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px;align-content:start}
+:root[data-theme=dark] .figs{color:#04140d}
+.fig1 b{display:block;font-size:clamp(28px,3.4vw,40px);line-height:1;font-weight:800;white-space:nowrap}
+.fig1 span{font-size:14px;line-height:1.35;display:block;margin-top:6px}
+.row{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 2.6em;gap:10px;align-items:center;padding:6px 0;font-size:15px}
+.bar{height:16px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.bar i{display:block;height:100%;background:var(--ink)}
+.bar i.lo{background:var(--red)}
+.bar i.mid{background:var(--amb)}
+.bar i.hi{background:var(--emk)}
+.row em{font-style:normal;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-top:10px}
+.key span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px}
+.pt{border-top:3px solid var(--ink);padding-top:10px}
+.pt.good{border-color:var(--em)}.pt.bad{border-color:var(--red)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 10px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td code,p code,li code{font-size:13px;background:var(--card);padding:1px 5px;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:3px 8px;white-space:nowrap;color:#fff}
+.t-k{background:var(--red)}.t-h{background:#e05a00}.t-m{background:var(--amb)}.t-n{background:#6b6f6d}.t-i{background:var(--emk)}
+:root[data-theme=dark] .tag{color:#04140d}
+.yes{color:var(--emk);font-weight:800}.no{color:var(--red);font-weight:800}.half{color:var(--amb);font-weight:800}
+.alt{background:var(--card)}
+.mk .row{grid-template-columns:minmax(0,15em) minmax(0,1fr) 4.4em}
+.mk .bar i{background:var(--emk)}
+.mk .bar i.you{background:var(--red)}
+ul{margin:0 0 12px;padding-left:20px}li{margin:0 0 6px;max-width:72ch}
+.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:0}
+.road>div{padding:20px;border-top:6px solid var(--c)}
+.road>div:nth-child(1){--c:var(--red)}.road>div:nth-child(2){--c:var(--amb)}.road>div:nth-child(3){--c:var(--em)}
+.road ol{margin:0;padding-left:20px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px}
+.gal figure{margin:0}
+.gal img{width:100%;height:auto;display:block;border:1px solid var(--line);cursor:zoom-in}
+.gal figcaption{font-size:14px;margin-top:6px}
+.shot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.shot img{width:100%;display:block;border:1px solid var(--line)}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+pre{overflow-x:auto;background:var(--card);padding:14px;font-size:13px;white-space:pre-wrap}
+.copy{font:inherit;font-weight:600;font-size:14px;min-height:44px;padding:0 16px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.copy:focus-visible{outline:3px solid var(--em)}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.86);display:none;align-items:center;justify-content:center;padding:16px;z-index:20;cursor:zoom-out}
+#lb.on{display:flex}#lb img{max-width:100%;max-height:100%}
+@media(max-width:820px){.top{grid-template-columns:1fr}.shot{grid-template-columns:1fr}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 2.6em;row-gap:4px}.row .bar{grid-column:1/-1;grid-row:2}.mk .row{grid-template-columns:minmax(0,1fr) 4.4em}
+table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut);font-size:12px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.bar i{transform-origin:left;animation:grow .8s ease-out both}@keyframes grow{from{transform:scaleX(0)}}}
+</style>
+</head>
+<body>
+
+<header class="band"><div class="wrap">
+<h1>Roguelike Tower Defense: starke Technik, austauschbares Gesicht</h1>
+<p class="lede">Unter der Haube ist das Spiel weiter als viele Top-Titel: Session-Lock, sichere Käufe, Perks, Flüche, Events, Meta-Progression, Co-op. Was Spieler in den ersten 60 Sekunden sehen, wirkt dagegen generisch und teils KI-gemacht, und der Einstieg bestraft Neulinge. Für Viralität fehlt vor allem eine eigene Identität: Türme mit Charakter statt „CannonTower“.</p>
+<p class="small mut">Audit vom 2. 12. 2026 · Place 134926172769856 · Code gelesen, Playtest in Studio (Lobby → Easy → Welle 3), Marktvergleich über Roblox-Charts und YouTube.</p>
+
+<div class="top">
+<div class="score" aria-label="Einschätzung je Bereich">
+<h3>Einschätzung je Bereich (0–10)</h3>
+<div id="score"></div>
+<div class="key"><span style="--c:var(--emk)">stark</span><span style="--c:var(--amb)">ausbaufähig</span><span style="--c:var(--red)">bremst Wachstum</span></div>
+</div>
+<div class="figs">
+<div class="fig1"><b>139</b><span>aktive Scripts, ~56.900 Zeilen Luau</span></div>
+<div class="fig1"><b>308</b><span>Backup-Script-Kopien (~129.400 Zeilen) im Place · ✓ gelöscht</span></div>
+<div class="fig1"><b>5 s</b><span>bis Welle 1 von selbst startet, weil Turbo Waves standardmäßig an ist · ✓ 02.12. behoben</span></div>
+<div class="fig1"><b>9,1 s</b><span>Join-Ladezeit in Studio, davon 5,0 s „Building interface“</span></div>
+<div class="fig1"><b>0 / 7</b><span>Badges angelegt (alle IDs = 0) · ✓ 7 von 7 seit 05.12.</span></div>
+<div class="fig1"><b>144</b><span>Besuche, 3 Likes, 0 aktive Spieler</span></div>
+</div>
+</div>
+</div></header>
+
+<nav class="scroll" aria-label="Abschnitte">
+<a href="#fazit">Fazit</a><a href="#bugs">Bugs</a><a href="#fehlt">Was fehlt</a><a href="#ai">KI-Look</a><a href="#markt">Markt</a><a href="#viral">Viral-Plan</a><a href="#roadmap">Roadmap</a><a href="#bilder">Screenshots</a><a href="#quellen">Quellen</a>
+</nav>
+
+<section class="band" id="fazit"><div class="wrap">
+<h2>Fünf Dinge, die zählen</h2>
+<div class="cols">
+<div class="pt good"><h3>Technik ist Top-Niveau</h3><p>DataStore mit Session-Lock, Retry-Queue und Schema-Versionen; Käufe idempotent mit Beleg-Store; Remotes mit Rate-Limit und Server-Validierung; QA-Suite und Testbot nur in Studio aktiv. Hier ist nichts Kritisches zu finden.</p></div>
+<div class="pt bad"><h3>Der Einstieg verliert Spieler</h3><p>Der Wochen-Mutator „Turbo Waves“ ist standardmäßig an: Wellen starten nach 5 s von selbst, Gegner sind 15 % schneller. Dazu 60 s Countdown auch solo und eine Schulterkamera, die beim Bauen gegen die Felswand schaut. ✓ 02.12.: Mutator für Neulinge aus, Solo-Countdown 5 s; die Bau-Kamera ist noch offen.</p></div>
+<div class="pt bad"><h3>Store-Seite verspricht ein anderes Spiel</h3><p>Das Thumbnail ist erkennbar KI-generiert (Burg, Kristalle, Skelette) und zeigt nichts aus dem echten Spiel. Titel „Roguelike Tower Defense“ ist eine Genre-Beschreibung, kein Name. Genre-Feld steht auf N/A.</p></div>
+<div class="pt bad"><h3>Keine Figuren, über die man redet</h3><p>Die 19 Türme heißen Cannon, Laser, Venom …, die Gegner Normal, Old, Slime. Top-TD-Spiele leben davon, dass jede Einheit ein Charakter ist, über den YouTube- und TikTok-Videos gemacht werden.</p></div>
+<div class="pt good"><h3>Der Roguelike-Kern ist dein Hook</h3><p>Zufällige Turm-Rolls, Perks, Flüche, Schrein-Events und Boss-Wellen sind clipbar. Bei den großen TD-Titeln ist Roguelike höchstens ein Nebenmodus (z. B. Worldlines in Anime Vanguards). Als Kernidee ist es kaum besetzt, das ist deine Lücke.</p></div>
+</div>
+</div></section>
+
+<section class="band alt" id="bugs"><div class="wrap">
+<h2>Bugs und technische Funde, nach Priorität</h2>
+<p class="mut">Geprüft: Remotes, DataStore, Käufe, Gamepasses, Dev-Tools, Konsole im Playtest. Zwei Verdachtsfälle haben sich als Absicht herausgestellt; sie stehen unten als „Info“.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Prio</th><th>Fund</th><th>Wo</th><th>Fix</th></tr></thead><tbody id="bugrows"></tbody></table></div>
+</div></section>
+
+<section class="band" id="fehlt"><div class="wrap">
+<h2>Was im Vergleich zu den Top-TD-Spielen fehlt</h2>
+<p class="mut">Vergleich mit Anime Vanguards, Toilet Tower Defense, Tower Defense Simulator und Garden Tower Defense.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Feature</th><th>Top-TD-Spiele</th><th>Dein Spiel</th><th>Empfehlung</th></tr></thead><tbody id="gaprows"></tbody></table></div>
+</div></section>
+
+<section class="band alt" id="ai"><div class="wrap">
+<h2>Ja, es sieht nach KI aus, und zwar an diesen Stellen</h2>
+<div class="shot">
+<div>
+<ul id="ailist"></ul>
+<h3>Was es „handgemacht“ wirken lässt</h3>
+<ul>
+<li><b>Eine Welt, ein Maskottchen.</b> Lobby (Unterwasser-Kristall), Maps (Wiese, Lava, Frost) und Thumbnail (Burg) erzählen drei verschiedene Geschichten. Wähle eine, z. B. „verfluchte Würfel-Werkstatt“ für den Zufallskern, und zieh sie durch Lobby, UI, Ladescreen und Icon.</li>
+<li><b>Ein Icon-Set in einem Stil</b> statt Emojis und Standard-Kronen. Lieber 12 eigene Icons als 40 gemischte.</li>
+<li><b>UI entschlacken:</b> 521 UICorner, 278 UIStroke und 203 UIGradient bedeuten, dass jedes Element rund, umrandet und verlaufen ist. Zwei Flächenfarben plus eine Akzentfarbe, Verläufe nur auf Primär-Buttons.</li>
+<li><b>Türme als Figuren:</b> Gesicht, Name, Sprechblase beim Platzieren, eigene Idle-Animation. Das ist der größte Hebel für Wiedererkennung.</li>
+<li><b>Echtes Thumbnail</b> aus einer inszenierten In-Game-Szene (TrailerDirector existiert schon), mit einem großen Turm-Charakter im Vordergrund.</li>
+<li><b>Lobby-Deko</b> aus echten Meshes; die flachen, halbtransparenten Neon-Quader und Korallen, die das „PLAY“-Schild verdecken, raus.</li>
+</ul>
+</div>
+<figure style="margin:0"><img src="img/10-store-page.jpg" alt="Roblox-Store-Seite des Spiels mit KI-Thumbnail"><figcaption class="small mut">Store-Seite: KI-Thumbnail, Genre N/A, 144 Besuche. Das Bild zeigt Gegner und eine Burg, die es im Spiel nicht gibt.</figcaption></figure>
+</div>
+</div></section>
+
+<section class="band" id="markt"><div class="wrap">
+<h2>Der Markt: Anime- und Meme-Einheiten dominieren, Roguelike als Kern ist kaum besetzt</h2>
+<div class="shot">
+<div class="mk"><h3>Aktive Spieler, Roblox-Suche „tower defense“ am 2. 12. 2026</h3><div id="mkt"></div><p class="small mut">Momentaufnahme der Roblox-Discover-Seite; Werte schwanken stündlich. Like-Quote in Klammern.</p></div>
+<div>
+<h3>Was die Gewinner gemeinsam haben</h3>
+<ul>
+<li><b>Einheiten mit Persönlichkeit und Seltenheit:</b> Anime-Figuren, Toiletten-Memes, Pflanzen mit Gesicht. YouTube-Formate drehen sich fast nur darum: „Top 5 Units“, „Day 1 vs Day 100“, „Noob to Pro“, Trading.</li>
+<li><b>Update-Takt:</b> Anime Vanguards bringt alle 2–4 Wochen ein großes Update; Update 11.5 hob den 7-Tage-Peak auf 101.375 Spieler, Rekord 340.167.</li>
+<li><b>Titel-Tags und saisonale Thumbnails:</b> „[⚡2x SPEED]“, „[🩸UPD 11]“, Weihnachtsmann- oder Truthahn-Motiv, eine große Figur pro Bild.</li>
+<li><b>Viral-Hits außerhalb von TD</b> (Grow a Garden, Steal a Brainrot) wuchsen über Memes auf TikTok, Sammel-Mechaniken, soziales „Klauen“ und spielübergreifende Events.</li>
+<li><b>Co-op und Codes</b> als Bindung; Discord und Gruppe als Update-Kanal (Anime Vanguards: 1,25 Mio. Discord-Mitglieder).</li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="viral"><div class="wrap">
+<h2>So kann das Spiel viral gehen</h2>
+<div class="cols">
+<div><h3>1. Positionierung</h3><p>Ein Satz, den ein Kind weitererzählt: <b>„Tower Defense, bei dem du deine Türme würfelst, und jeder Run ist ein anderes Chaos.“</b> Dazu ein echter Name statt Genre-Wort, z. B. „Roll & Defend“, „Cursed Towers“ oder „Tower Roulette“ (vorher auf Roblox prüfen, ob frei).</p></div>
+<div><h3>2. Clip-Momente einbauen</h3><ul><li>Turm-Roll mit Gacha-Reveal: Licht, Sound, Seltenheitsfarbe, S-Rank-Explosion</li><li>Gambler-Turm-Jackpot mit Screen-Shake</li><li>Boss-Auftritt mit Name und Kamerafahrt</li><li>„1 Leben übrig“-Clutch mit Slow-Mo</li><li>Fluch-Kombos, die absurd stark oder absurd schlecht sind</li></ul></div>
+<div><h3>3. Social Loop</h3><ul><li>Co-op-Bonus (+15 % Prestige) prominent in der Lobby</li><li>Party-Einladung als ein Klick nach jedem Run</li><li>Fun-Sabotage: einen Fluch auf einen Mitspieler schieben, gegen Belohnung</li><li>Run-Ergebnis als teilbare Karte (Seed + Türme)</li></ul></div>
+<div><h3>4. Live-Ops</h3><ul><li>Wochen-Mutator als Event vermarkten, aber für Neulinge aus</li><li>Update alle 2 Wochen, Titel-Tag „[🎲UPD 1]“</li><li>Codes bei Like-Zielen, im Spiel und in der Beschreibung</li><li>Saisonales Thumbnail (Weihnachten steht vor der Tür)</li></ul></div>
+<div><h3>5. Creator und Shorts</h3><ul><li>TrailerFeed/TrailerDirector nutzen, um 15-s-Hochformat-Clips zu drehen</li><li>Challenge-Formate vorgeben: „Nur Gambler-Türme“, „Alle Flüche an“</li><li>Kleine Roblox-YouTuber direkt anschreiben, Creator-Codes anbieten</li></ul></div>
+<div><h3>6. Messen</h3><p>Roblox empfiehlt Spiele nach dem, was nach dem Klick passiert. Im Creator Dashboard wöchentlich prüfen: D1- und D7-Retention, Ø Spielzeit, Anteil Co-op-Runs, Like-Quote (Top-TD liegt bei 86–98 %). Die Funnel-Events im AnalyticsManager sind schon da.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="roadmap"><div class="wrap">
+<h2>Roadmap</h2>
+<div class="road">
+<div><h3>Jetzt fixen (diese Woche)</h3><ol>
+<li><s><code>LobbyConfig.DEFAULT_MUTATORS = false</code> für neue Spieler bzw. bis Tutorial fertig</s> ✓ 02.12.: Mutator aus, solange das Tutorial läuft oder der Account unter Level 3 ist (ohne Ascension)</li>
+<li><s>Solo-Countdown auf 3–5 s</s> ✓ 02.12.: 5 s, wenn sonst niemand in der Lobby ist</li>
+<li><s>Badges anlegen und IDs in <code>GrowthConfig.BADGES</code> eintragen</s> ✓ alle 7: First Run, Wave 20, Wave 50, Co-op Run und S-Rank am 03.12., Wave 100 und 7-Day Streak am 05.12. (pro Tag sind nur 5 Badges gratis)</li>
+<li>Genre auf Strategie setzen, <s>Beschreibung neu schreiben</s> ✓ Beschreibung live; Genre noch offen (nur im Creator Dashboard änderbar)</li>
+<li><s>PLAY-Schild am Easy-Aufzug freistellen</s> ✓ 02.12.: Marker <code>AlwaysOnTop</code> (05.12. technisch geprüft; Sichtprüfung mit eigenen Augen offen)</li>
+<li><s>Backups und Plugin-Reste in eigenen Place auslagern</s> ✓ gelöscht, der Versionsverlauf dient als Sicherung; TowerModelsBackup bleibt. <code>ReplicatedStorage.GuiAnimatorPlugin</code> (ein leerer Ordner) legt das installierte Studio-Plugin bei jedem Laden neu an.</li>
+</ol></div>
+<div><h3>Vor dem Launch (2–4 Wochen)</h3><ol>
+<li>Bau-Kamera (isometrisch, Pan und Zoom) beim Platzieren</li>
+<li>Thumbnail und Icon aus echter Spielszene</li>
+<li>Name und Welt festlegen, Lobby und Ladescreen danach umbauen</li>
+<li>Icon-Set und UI-Palette vereinheitlichen</li>
+<li>5–6 Türme als Charaktere neu gestalten (Gesicht, Name, Animation)</li>
+<li><s>Shop vollständig: alle Pässe, Continue, Ei; „Coming soon“ raus</s> ✓ 03.12.: Reiter „Passes“ (alle 7) und „Pets &amp; Extras“ (Ei-Link, Continue als Info)</li>
+</ol></div>
+<div><h3>Für Viralität (laufend)</h3><ol>
+<li>Gacha-Reveal beim Turm-Roll mit Sound und Licht</li>
+<li>Update alle 2 Wochen mit Titel-Tag und neuem Thumbnail</li>
+<li>Trading oder Turm-Sammlung zwischen Runs</li>
+<li>Clips mit TrailerDirector, Shorts-Challenges, Creator-Codes</li>
+<li>Discord und Gruppe als Update-Kanal</li>
+<li>Retention im Dashboard wöchentlich prüfen</li>
+</ol></div>
+</div>
+</div></section>
+
+<section class="band alt" id="bilder"><div class="wrap">
+<h2>Screenshots aus dem Playtest</h2>
+<p class="mut small">Stand des Audits am 02.12., vor den Fixes. Antippen zum Vergrößern.</p>
+<div class="gal" id="gal"></div>
+</div></section>
+
+<section class="band" id="quellen"><div class="wrap">
+<h2>Quellen und Prompt</h2>
+<ul class="small">
+<li>Roblox Discover, Suche „tower defense“, abgerufen 2. 12. 2026: <a href="https://www.roblox.com/discover/?Keyword=tower%20defense">roblox.com/discover</a></li>
+<li>Rowatcher: <a href="https://rowatcher.com/news/tower-defense-is-thriving-on-roblox-inside-the-genre-s-renaissance">Tower Defense Is Thriving on Roblox</a> und <a href="https://rowatcher.com/news/anime-vanguards-update-11-5-how-this-tower-defense-game-holds-55k-players">Anime Vanguards Update 11.5</a></li>
+<li>Vocal Media: <a href="https://vocal.media/gamers/defend-grow-repeat-why-garden-tower-defense-is-roblox-s-blooming-hit">Why Garden Tower Defense is Roblox's blooming hit</a></li>
+<li>Pocket Gamer: <a href="https://www.pocketgamer.biz/robloxs-steal-a-brainrot-becomes-first-game-to-surpass-25m-concurrent-players">Steal a Brainrot surpasses 25m CCU</a>; Pocket Tactics: <a href="https://www.pockettactics.com/roblox/innovation-awards-2025">Roblox Innovation Awards 2025</a></li>
+<li>YouTube-Suchen „roblox tower defense gameplay 2026“, „anime vanguards gameplay“, „garden tower defense roblox“ (Thumbnails, Shorts, In-Match-UI)</li>
+<li>Deine Store-Seite: <a href="https://www.roblox.com/games/134926172769856">roblox.com/games/134926172769856</a>. Hinweis: „Ab 16 Jahren“ ist die USK-16-Einstufung der ganzen Plattform in Deutschland, kein Problem deines Spiels.</li>
+</ul>
+<details><summary>Der ausgeführte Audit-Prompt</summary>
+<p><button class="copy" id="cp" type="button">Prompt kopieren</button></p>
+<pre id="prompt">Du bist ein erfahrener Roblox-Game-Designer, Luau-Entwickler und Growth-/Viral-Analyst. Analysiere das in Roblox Studio geöffnete Spiel von Grund auf und liefere einen ehrlichen, konkreten Bericht auf Deutsch. Ändere im Spiel nichts, nur lesen, testen, dokumentieren.
+
+1. Bestandsaufnahme: Struktur erfassen, alle Scripts lesen, Core Loop in einem Satz, Liste aller Systeme.
+2. Bugs & technische Probleme: statische Prüfung (Laufzeitfehler, Leaks, deprecated APIs, DataStore ohne pcall, exploitbare Remotes, BindToClose), Playtest mit Konsole, jeder Bug mit Ort, Auswirkung, Fix, Priorität.
+3. Was fehlt: Onboarding, Juice, Meta-Progression, Daily Rewards, Quests, Badges, Leaderboards, Social, Settings, Mobile, Monetarisierung, Analytics.
+4. Marktvergleich: Top- und virale Roblox-Games im Genre, Videos und Screenshots ansehen (UI, Thumbnails, Spielprinzip, Progression, Monetarisierung, Social), Feature-Tabelle.
+5. "Sieht nach KI aus?": Screenshots aus Edit- und Play-Modus kritisch bewerten, konkrete Maßnahmen für eine eigene Identität.
+6. Viral-Strategie: Hook, clipbare Momente, Social Loop, Updates, Codes, Thumbnails, Creator, Metriken.
+7. Ergebnis: priorisierte Roadmap (Jetzt fixen, Vor Launch, Für Viralität) als Seite mit Screenshots, Tabellen und Quellen.</pre>
+</details>
+</div></section>
+
+<div id="lb" role="dialog" aria-label="Screenshot groß"><img alt=""></div>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const score=[["Technik und Datensicherheit",9],["Systemtiefe (Perks, Flüche, Events, Meta)",8],["Monetarisierung",5],["Onboarding, erste 60 Sekunden",4],["Kamera und Bausteuerung",4],["Social- und Viral-Hooks",4],["Visuelle Identität",3],["Store-Auftritt",2]];
+document.getElementById("score").innerHTML=score.map(([n,v])=>`<div class="row"><span>${esc(n)}</span><div class="bar"><i class="${v>=7?"hi":v>=5?"mid":"lo"}" style="width:${v*10}%"></i></div><em>${v}</em></div>`).join("");
+
+const T={k:["t-k","Kritisch"],h:["t-h","Hoch"],m:["t-m","Mittel"],n:["t-n","Niedrig"],i:["t-i","Info"]};
+const bugs=[
+["h","Neue Spieler verlieren Leben, bevor sie bauen können. Turbo Waves ist vorausgewählt: Auto-Start nach 5 s, Gegner +15 % schneller. Im Test gingen 3 Leben verloren, bevor der erste Turm stand.","<code>LobbyConfig.DEFAULT_MUTATORS = true</code> (Zeile 94)","✓ 02.12.: aus, solange das Tutorial läuft oder der Account unter Level 3 ist."],
+["h","Solo-Spieler warten 60 s Countdown, obwohl niemand mehr kommt.","LobbyManager / <code>LobbyConfig.COUNTDOWN_SECONDS</code>","✓ 02.12.: 5 s, wenn sonst niemand in der Lobby ist."],
+["h","Neuling-Test 05.12.: Soft-Lock nach dem Run-Ende: Wer die Zusammenfassung mit X schließt, steht auf der fertigen Map. „End Run“ fragt erneut, tut aber nichts, „Start Wave“ ist weg, die Zusammenfassung lässt sich nicht wieder öffnen. Ohne Auto-Restart hilft nur, das Spiel zu verlassen.","<code>GameClient</code> Z. 1904 (X setzt nur <code>summary.Visible = false</code>), <code>GameManager.EndRunEarly</code> Z. 1466 (bricht bei <code>gameOverTriggered</code> ab)","✓ 05.12.: Nach dem Run-Ende heißt der Knopf „Results“ und öffnet die Zusammenfassung wieder (<code>GameClient</code>, nur Client). Geprüft: End Run, X, Results, Restart."],
+["h","Neuling-Test 05.12.: Der Tutorial-Run kostet sofort Leben: Welle 1 mit den zwei geforderten Türmen ließ 2 von 3 Gegnern durch (10 → 8), Welle 2 weitere 3 (→ 5/10). Die Türme stehen dort, wo die Kamera hinschaut, am Tor, und decken nur den Wegbeginn ab. Gemessen mit Dev-Upgrades, für echte Neulinge eher schlimmer.","Wellen 1–2 auf Easy, <code>TutorialClient</code> (Schritt <code>place2</code>)","Tutorial-Wellen 1–2 entschärfen oder den zweiten Turm per Pfeil an eine Wegkurve führen (Pfeile zum Bauplatz sind ohnehin offen)."],
+["m","Bau-Ansicht: Schulterkamera (CameraMode Classic) schaut beim Platzieren auf Felswände; die Map ist kaum zu sehen. Gegner laufen außer Sicht durch. Neuling-Test 05.12.: bestätigt auf PC und Handy; herausgezoomt ist der ganze Weg zu sehen.","StarterPlayer, TowerClient","Beim Platzieren in eine isometrische Bau-Kamera mit Pan und Zoom wechseln; Platzierungs-Raster und Reichweitenkreis zeigen."],
+["m","Shop zeigt nur VIP und Double XP plus „Coming soon“-Text. Die übrigen fünf Pässe (Speed 2x/3x, Tower Slots, Extra Luck, Extra Gold) erscheinen höchstens im Upgrade-Menü, Ei und Continue nur in eigenen Fenstern.","PremiumShopClient, <code>MetaUpgradeConfig</code> Z. 44–51","✓ 03.12.: alle 7 Pässe mit „Owned“, Reiter „Pets &amp; Extras“ mit Ei-Link und Continue-Info; „Coming soon“ entfernt."],
+["m","„PLAY ▼ walk in“-Schild am Easy-Aufzug wird von Korallen-Deko verdeckt.","Workspace.Lobby.Environment","✓ 02.12.: Billboard <code>AlwaysOnTop</code>. ✓ 05.12. technisch geprüft: Marker aktiv, AlwaysOnTop, Abstand 218–239 Studs unter MaxDistance 260, im Bild. Das Screenshot-Werkzeug zeigt AlwaysOnTop-Billboards nicht; die Sichtprüfung mit eigenen Augen steht noch aus."],
+["m","Pets sind für alle freigeschaltet, laut Kommentar sollten sie erst mit einem Update kommen.","<code>FeatureFlags.PETS_ENABLED = true</code>","Bewusst entscheiden; als Update-Inhalt zurückhalten wäre ein guter erster „[UPD]“-Anlass."],
+["m","Neuling-Test 05.12.: Rote Vorschau ohne Grund: Fast jede sichtbare Wiese am Start ist durch Ruine, Teich, Bäume oder Weg blockiert. Am PC fand ich den zweiten Platz erst per Script; am Handy zeigt die Startkamera nur 9 freie Plätze.","<code>TowerClient.computePlacement</code> Z. 857–921","Grund einblenden („zu nah am Weg“, „Deko im Weg“) und beim Platzieren die freien Flächen als Raster zeigen."],
+["m","Neuling-Test 05.12.: Turm-Auswahl: Die Karte „Gold Tower“ ist leer, ohne Werte oder Beschreibung. Ein Neuling weiß nicht, was der Turm tut.","Turm-Roll-Auswahl („Choose a tower“)","Eine Zeile Effekt, z. B. Gold pro Welle."],
+["m","Neuling-Test 05.12.: Tutorial-Tafel und -Pfeil verdecken, was sie erklären: Am PC und am Handy liegt die Tafel über dem oberen Teil des Play-Fensters (Schwierigkeits-Köpfe, X). Am Handy rutscht sie bis in die Topbar-Zone (Panel y −50), und der Pfeil verdeckt den Party-Hinweis und im Turm-Menü die Kills-Zeile.","<code>TutorialClient</code> (Plattenposition)","Tafel an den freien Rand legen (unten oder seitlich) und nie in die Topbar-Zone."],
+["m","Neuling-Test 05.12.: Handy (Galaxy A06): Touch-Ziele unter 44 px. Obere Icons 33×33, Hotbar-Slots 34×32, Roll-Buttons 132×32, „Skip tutorial“ 90×24, Daily und Codes 31 hoch. Slot 1 liegt nur 15 px neben „Roll Perk“.","GameUI, <code>UIScaleController</code>","Auf Touch mindestens 44 px und mehr Abstand zwischen Hotbar und Roll-Buttons."],
+["m","Neuling-Test 05.12.: Handy: Die linke Leiste (Inventory, Shop, Upgrades, Stats, Pets) liegt im Run über der Gold-Anzeige (Leiste bis y 163, Gold ab y 154).","<code>GameUI.LeftRail</code>, <code>TopRight.GoldSection</code>","Gold-Box unter die Leiste setzen oder die Leiste im Run auf dem Handy eingeklappt starten."],
+["n","Keine Badges: alle sieben Badge-IDs sind 0, es wird nie ein Badge vergeben.","<code>GrowthConfig.BADGES</code>","✓ alle 7 angelegt und eingetragen (5 am 03.12., Wave 100 und 7-Day Streak am 05.12.)."],
+["n","Join-Ladezeit 9,1 s, davon 5,0 s „Building interface“ (Studio-PC; auf Handys länger).","LoadingClient, GameUI (1.802 UI-Objekte)","Fenster erst beim ersten Öffnen bauen; Ladescreen mit Key-Art statt schwarzer Box."],
+["n","Projekt-Ballast: 4 FixBackup-Ordner (308 Scripts), TowerModelsBackup, RBX_ASSISTANT_ANIMGEN (2.762 Objekte), GuiAnimatorPlugin doppelt (auch in ReplicatedStorage, also bei jedem Client), Workspace.Rig mit 972-Zeilen-Animate-Script, doppelte Ordner in Workspace.kits.","ServerStorage, ReplicatedStorage, Workspace","✓ gelöscht, der Versionsverlauf dient als Sicherung; TowerModelsBackup bleibt. Den leeren Ordner <code>ReplicatedStorage.GuiAnimatorPlugin</code> legt das installierte Studio-Plugin neu an."],
+["n","Platzhalter-Namen: Basisturm nutzt Modell „TestTower_T1“, Gegner „Void Tank “ mit Leerzeichen am Ende.","ServerStorage.TowerModels, Enemies","„Void Tank “ ✓ 03.12. umbenannt; das behebt nebenbei TrailerFeed, das dieses Modell nicht fand. „TestTower“ bleibt: nur intern, Spieler sehen „Basic Tower“."],
+["n","Konsole: rbxassetid://203785492 „Asset type does not match“ (3×). Nicht im Spiel-Code oder in Properties gefunden.","vermutlich Avatar oder Plugin","Im Live-Server prüfen; falls es dort auch auftaucht, Quelle suchen."],
+["n","Neuling-Test 05.12.: Handy: Beim Platzieren steht der PC-Hinweis „Click to place · Esc or right-click to cancel“; auch das Tutorial sagt „click“. Das Platzieren selbst klappt per Touch (Place/Cancel).","TowerClient (Platzier-Hinweis), <code>TutorialClient</code>","Eigene Touch-Texte: „Tippen zum Verschieben, Place zum Bauen“."],
+["n","Neuling-Test 05.12.: Das Wochen-Mutator-Panel wirbt in der Lobby mit „Turbo Waves“, auch für Tutorial-Spieler, deren Run es aus hat.","WeeklyMutatorPanel (Lobby-HUD)","Panel ausblenden, solange das Tutorial läuft."],
+["n","Neuling-Test 05.12.: Tutorial-Timing: Der Willkommenstext ist nur etwa 3,4 s nach dem Ladescreen sichtbar (Timer startet beim Sync, task.delay(6)), auf langsamen Geräten kürzer. Zwischen Countdown und Teleport blinkt „Pick a difficulty“ für 0,3 s auf.","<code>TutorialClient</code>","Timer erst ab Sichtbarkeit starten oder per Tippen weiter; Hinweis während des Teleports unterdrücken."],
+["n","Neuling-Test 05.12.: Hotbar-Buchstaben „S / E / D“ (Werte-Noten) sind für Neulinge kryptisch; erklärt wird das nur im Turm-Menü („Letter = stat quality grade“).","Hotbar (<code>GameUI.TowerBar</code>)","Tooltip oder im Tutorial-Run ausblenden."],
+["n","Neuling-Test 05.12.: Belohnungsmomente ohne Rückmeldung: Der Tutorial-Claim (150 Prestige + Potion, kam an: 1699 → 1890 inkl. Run) zeigt keinen Toast, ein Legendary-Turm keinen Reveal. Der Run-Ende-Bildschirm nennt Zahlen, aber keinen nächsten Schritt.","<code>TutorialManager.finish</code>, Turm-Roll, <code>GameUI.RunSummary</code>","Belohnungs-Toast, Reveal mit Seltenheitsfarbe, auf dem Run-Ende ein Knopf „Upgrades“."],
+["i","Neuling-Test 05.12.: Ungeprüft: Nach „End Run“ ohne Restart lud der nächste Join den beendeten Run (lives=5, gold=656, wave=6 laut InitPlayer-Log). Ob er als fortsetzbarer Run angeboten worden wäre, konnte ich nicht mehr prüfen.","<code>GameManager.GetSaveData</code>, <code>PlayerMapManager</code>","Prüfen, dass Runs mit <code>gameOverTriggered</code> nicht als fortsetzbar gespeichert werden (sonst Prestige zweimal)."],
+["i","Dev-Aktionen sind auf Live-Servern erlaubt. Sie sind serverseitig per Whitelist geschützt, also sicher.","<code>DevActionHandler: ALLOW_LIVE_DEV_ACTIONS = true</code>","Zum Launch auf false stellen, falls nicht gebraucht."],
+["i","Negatives Gold im Run-Save (-726) ist Absicht: Gold einer nicht beendeten Welle wird abgezogen (RBX-0341).","<code>GameManager.GetSaveData</code> Z. 1606","Kein Fix nötig; bei Resume ggf. erklären, warum Gold negativ ist."]
+];
+document.getElementById("bugrows").innerHTML=bugs.map(([p,f,w,x])=>`<tr><td><span class="tag ${T[p][0]}">${T[p][1]}</span></td><td>${esc(f)}</td><td>${w}</td><td>${x}</td></tr>`).join("");
+
+const Y='<span class="yes">✓</span>',N='<span class="no">✗</span>',H='<span class="half">teilweise</span>';
+const gaps=[
+["Einheiten mit Charakter",Y+" Anime-Figuren, Toiletten, Pflanzen mit Gesicht",N+" 19 Funktions-Türme (Cannon, Laser …)","5–6 Türme zu Figuren machen, Rest folgt mit Updates"],
+["Seltenheits-Reveal / Gacha",Y+" Banner, Pity, Animation",H+" Turm-Roll im Run, ohne Reveal-Moment","Reveal mit Licht, Sound, Seltenheitsfarbe"],
+["Sammlung zwischen Runs",Y+" Inventar, Traits, Evolution",H+" Inventar, Skins, Pets, Meta-Upgrades","Sammel-Index mit Belohnung pro Fund"],
+["Trading",Y+" TTD, Anime-Titel",N,"Später: Skins oder Pets tauschbar"],
+["Co-op",Y+" 4–24 Spieler",Y+" bis 4 Spieler, +15 % Bonus","Co-op-Elevator „Coming soon“ fertigstellen"],
+["Bau-Kamera von oben",Y,N+" Schulterkamera","Isometrische Bau-Kamera"],
+["Onboarding",Y+" kurze geführte erste Runde",H+" Tutorial vorhanden, aber Turbo Waves stört","Erste Runde ohne Mutator ✓ 02.12.; Pfeile zum Bauplatz offen"],
+["Events / Live-Ops",Y+" Update alle 2–4 Wochen, limitierte Banner",H+" Wochen-Mutator, Quests","Fester Update-Rhythmus, Event-Banner in der Lobby"],
+["Badges",Y,Y+" 7 von 7 angelegt","✓ 05.12. vollständig"],
+["Codes",Y,Y+" Codes-Button","Codes in Beschreibung und Social posten"],
+["Daily Rewards, Quests, Leaderboards",Y,Y,"Tag 7 visuell hervorheben (eigenes Icon, Truhe)"],
+["Raids, Dungeons, PvP",Y+" Anime Vanguards",N,"Roguelike-„Dungeon“ als Endgame-Modus"],
+["Community-Kanal",Y+" Discord, Gruppe",N+" nicht verlinkt","Gruppe und Discord anlegen und im Spiel verlinken"]
+];
+document.getElementById("gaprows").innerHTML=gaps.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("");
+
+const ai=[
+["Store-Thumbnail","Hochglanz-KI-Bild mit Burg, Kristallen und Skeletten, die es im Spiel nicht gibt. Spieler fühlen sich getäuscht, das drückt Likes und Verweildauer."],
+["Beschreibung","Typisches KI-Muster: Dreiklang-Slogan „Bauen. Verbessern. Überleben.“, danach Emoji-Liste. ✓ Neu geschrieben und live."],
+["Name","„Roguelike Tower Defense“ beschreibt nur das Genre; auf Deutsch automatisch übersetzt zu „Roguelike-Turmverteidigung“. Nicht merkbar, nicht suchbar."],
+["UI","Emojis als Icons (🛠, 💰, ⚔, ⚡, 🍀), dieselbe Krone an allen sieben Tagen, jede Fläche rund + Rahmen + Verlauf, Lila, Grün, Blau, Pink, Orange gemischt. 05.12.: Recherche der aktuellen Top-TD-UIs (Anime Crusaders X, TTD, TDS) und Design-Brief mit Farb-Tokens, HUD-Zonen und Prioritätenliste liegen vor (Datei ui-design-brief.md). 06.12.: Vorlagen A/B/C gebaut (ui-vorlagen.html), Richtung C gewählt; Schritte 1 bis 3 von 6 (Farben und Flächen, Knopfschrift, Fenstertitel-Band, dazu PLAY, Play-Fenster, Dialoge, Daily/Invite/Codes) im Place umgesetzt und im Testlauf geprüft, noch nicht veröffentlicht. Vergleich vorher/nachher in ui-vorlagen.html#vgl: Hintergrundfarben 63→43, Eckradien 9→7. Danach Schritt 5 (Lobby-Menü): Leisten-Kacheln dunkel mit farbigem Rand, untereinander; Knopfreihe oben rechts einheitlich dunkel; in Lobby und Match geprüft. Danach Schritt 4 zum Teil (HUD-Layout): Status als Pillen oben in der Mitte, Perks/Curses/Mutator/Auto Start als Chips darunter; Wochen-Mutator in der Lobby als kleiner Chip, Hover oder Tippen zeigt den Effekt; auf PC und in der Galaxy-A06-Simulation geprüft. Danach die vier Textgrößen 13/16/22/30 (Rest von Schritt 2): im GameUI 10 → 4 Größen, auch zur Laufzeit; kleiner Text wird aufgerundet, Titel einheitlich 22; kein neuer Überlauf außer der Ei-Quotenzeile, die deshalb 13 px hat; PC und Galaxy A06 geprüft. Offen: Leiste im Run als ein Menu-Knopf (später testen), Icons."],
+["Lobby","Flache, halbtransparente Neon-Quader als Kristalle, Korallen durch Schilder, Thema passt nicht zu den Maps."],
+["Ladescreen","Schwarzer Bildschirm mit „LOADING 49 %“-Box: der allererste Eindruck ist ein Template."],
+["Gegner","Klassischer Roblox-Zombie-Look, Namen wie „Normal“, „Old“, „Monster“."]
+];
+document.getElementById("ailist").innerHTML=ai.map(([a,b])=>`<li><b>${esc(a)}:</b> ${esc(b)}</li>`).join("");
+
+const mkt=[["Anime Crusaders X",102300,98],["Anime Adventures",49800,92],["Toilet Tower Defense",44200,86],["Tower Defense Simulator",12500,94],["Cameraman Tower Defense",9800,97],["Garden Tower Defense",3700,98],["Dein Spiel",0,100]];
+const mx=mkt[0][1];
+const fmt=v=>v>=1000?(v/1000).toLocaleString("de-DE",{maximumFractionDigits:1})+" K":String(v);
+document.getElementById("mkt").innerHTML=mkt.map(([n,v,l])=>`<div class="row"><span>${esc(n)} <span class="mut">(${l} %)</span></span><div class="bar"><i class="${n==="Dein Spiel"?"you":""}" style="width:${Math.max(v/mx*100,n==="Dein Spiel"?0.6:0)}%"></i></div><em>${fmt(v)}</em></div>`).join("");
+
+const shots=[["01-loading.jpg","Ladescreen: schwarzer Hintergrund, generische Box."],["02-lobby-daily.jpg","Join: Daily-Reward-Popup, sieben gleiche Kronen, Emoji-Icons."],["03-lobby.jpg","Lobby: Koralle verdeckt „PLAY“ am Easy-Aufzug, Neon-Quader als Kristalle."],["04-play-window.jpg","Party-Fenster vor dem Start: viel Leerraum, Mutator standardmäßig an."],["05-run-camera.jpg","Im Run: Schulterkamera vor der Felswand, Map nicht sichtbar."],["06-map.jpg","Green Valley von oben: solide Low-Poly-Map, schwebt im grauen Nichts."],["07-event.jpg","Schrein-Event: starker Roguelike-Moment, aber generische Warn-Icons."],["08-combat.jpg","Welle 3: Türme treffen (DPS 53). Gegner im klassischen Roblox-Look."],["09-shop.jpg","Shop: nur 2 Pässe und „Coming soon“."]];
+document.getElementById("gal").innerHTML=shots.map(([f,c])=>`<figure><img src="img/${f}" alt="${esc(c)}" loading="lazy"><figcaption>${esc(c)}</figcaption></figure>`).join("");
+
+const lb=document.getElementById("lb"),lbi=lb.querySelector("img");
+document.addEventListener("click",e=>{const im=e.target.closest(".gal img,.shot img");if(im){lbi.src=im.src;lbi.alt=im.alt;lb.classList.add("on")}});
+lb.addEventListener("click",()=>lb.classList.remove("on"));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")lb.classList.remove("on")});
+
+const cp=document.getElementById("cp");
+cp.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(document.getElementById("prompt").textContent);cp.textContent="Kopiert"}catch(err){cp.textContent="Kopieren nicht erlaubt – Text markieren"}});
+}
+</script>
+</body>
+</html>

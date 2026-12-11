@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI-Vorlagen – Roguelike Tower Defense</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0d18;color:#e9ecf5;font:15px/1.55 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 64px}
+h1{font:600 28px/1.2 "Fredoka","Segoe UI",sans-serif;margin:0 0 6px}
+h2{font:600 21px/1.3 "Fredoka","Segoe UI",sans-serif;margin:34px 0 10px}
+h3{font-size:15px;margin:0 0 6px;color:#fff}
+p{margin:0 0 12px}
+.lede{color:#aab3cc;max-width:780px}
+.mut{color:#9aa3bd}.small{font-size:13px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:0;background:#0b0d18;padding:12px 0;z-index:9;margin:10px 0 8px}
+.tabs button{font:600 14px "Segoe UI",sans-serif;color:#cfd6ea;background:#151a30;border:1px solid #2a3256;border-radius:999px;padding:8px 14px;cursor:pointer}
+.tabs button.on{background:#e9ecf5;color:#0b0d18;border-color:#e9ecf5}
+.tab{display:none}.tab.on{display:block}
+.cmp{width:100%;border-collapse:collapse;margin:8px 0 6px;font-size:14px}
+.cmp th,.cmp td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid #232a48}
+.cmp th{color:#9aa3bd;font-weight:600;font-size:13px}
+.cmp td:first-child{color:#fff;font-weight:600;white-space:nowrap}
+.same{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px}
+.card{background:#121628;border:1px solid #232a48;border-radius:10px;padding:12px 14px}
+.card b{display:block;color:#fff;margin-bottom:2px}
+.about{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:6px 0 4px}
+.about .card{font-size:14px}
+figure{margin:0 0 18px}figcaption{font-size:13px;color:#9aa3bd;margin-top:6px}
+figure img{width:100%;border-radius:10px;display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.legend{font-size:13px;color:#9aa3bd;margin:4px 0 0;padding-left:18px}
+.legend li{margin:2px 0}
+.st{display:inline-block;min-width:74px;font-weight:700;font-size:13px}
+.st.ok{color:#57F257}.st.part{color:#FFC21A}.st.no{color:#FF6060}.st.own{color:#9aa3bd}
+.cmp td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.demo{font:600 13px "Segoe UI";color:#cfd6ea;background:#151a30;border:1px solid #2a3256;border-radius:8px;padding:7px 12px;cursor:pointer;margin:10px 0 0}
+@media(max-width:820px){.same,.about,.grid2{grid-template-columns:1fr}}
+
+/* ---------- themes: only these values differ ---------- */
+.t-a{--surf:rgba(14,16,34,.88);--surf2:#1A203E;--surf3:#28325C;--bd:#344076;--bdw:1px;--rad:8px;--rad-s:6px;
+ --tx:#fff;--tx2:#ACB8D4;--txm:#7886A6;--pos:#46CE6E;--pos-tx:#5BE38A;--neg:#EB4654;--neg-tx:#FF6B77;--gold:#FFBE28;--acc:#A24BFF;--xp:#3C96FF;
+ --pos-bg:linear-gradient(#52d878,#3cbf62);--neg-bg:#C93A47;--gold-bg:linear-gradient(#ffcb4a,#f2ae16);--gold-tx:#2a1d00;--sec-bd:#3E4A82;
+ --font-h:"Fredoka","Segoe UI",system-ui,sans-serif;--font-b:"Segoe UI",system-ui,sans-serif;--font-btn:var(--font-h);--btn-w:600;--btn-fs:normal;
+ --btn-bdw:1px;--btn-bd:rgba(255,255,255,.18);--btn-sh:0 2px 0 rgba(0,0,0,.35);--btn-ts:none;--hud-ts:0 1px 2px rgba(0,0,0,.7);
+ --ic-line:#0E1022;--ic-w:1.3;--ic-filter:saturate(.85);--tile-rad:8px;--tile-bdw:1px;--slot-rad:8px;--slot-bdw:2px;--menu-cols:1;
+ --win-bdw:1px;--line:#2A335C;--x-rad:6px;--key-bg:#0E1022;--key-bd:1px solid #3E4A82;--sel:#fff}
+.t-b{--surf:#2EA3F2;--surf2:#1B74C2;--surf3:#5DB9F6;--bd:#0B1B2B;--bdw:3px;--rad:16px;--rad-s:12px;
+ --tx:#fff;--tx2:#E6F4FF;--txm:#BFE0F8;--pos:#3BD15A;--pos-tx:#7CFF8F;--neg:#F2463E;--neg-tx:#FF8C86;--gold:#FFC93C;--acc:#FFE14D;--xp:#FFE14D;
+ --pos-bg:#3BD15A;--neg-bg:#F2463E;--gold-bg:#FFC93C;--gold-tx:#fff;--sec-bd:#0B1B2B;
+ --font-h:"Fredoka","Segoe UI",system-ui,sans-serif;--font-b:"Fredoka","Segoe UI",system-ui,sans-serif;--font-btn:var(--font-h);--btn-w:700;--btn-fs:normal;
+ --ol:-.07em -.07em 0 #0B1B2B,.07em -.07em 0 #0B1B2B,-.07em .07em 0 #0B1B2B,.07em .07em 0 #0B1B2B,0 .12em 0 #0B1B2B;
+ --btn-bdw:3px;--btn-bd:#0B1B2B;--btn-sh:0 .25em 0 #0B1B2B;--btn-ts:var(--ol);--hud-ts:var(--ol);
+ --ic-line:#0B1B2B;--ic-w:2.1;--ic-filter:saturate(1.1);--tile-rad:50%;--tile-bdw:3px;--slot-rad:50%;--slot-bdw:3px;--menu-cols:1;
+ --win-bdw:3px;--line:#1B74C2;--x-rad:50%;--key-bg:#0B1B2B;--key-bd:2px solid #fff;--sel:#FFE14D}
+.t-c{--surf:rgba(8,8,12,.86);--surf2:#16161E;--surf3:#26263A;--bd:#5C4A2A;--bdw:1px;--rad:6px;--rad-s:5px;
+ --tx:#fff;--tx2:#BDBDCB;--txm:#7A7A88;--pos:#3FD43F;--pos-tx:#57F257;--neg:#F03A3A;--neg-tx:#FF6060;--gold:#FFC21A;--acc:#C03CFF;--xp:#3FD43F;
+ --pos-bg:#33C733;--neg-bg:#E53232;--gold-bg:#FFB800;--gold-tx:#fff;--sec-bd:#000;
+ --font-h:"Fredoka","Segoe UI",system-ui,sans-serif;--font-b:"Segoe UI",system-ui,sans-serif;--font-btn:"Segoe UI",system-ui,sans-serif;--btn-w:900;--btn-fs:italic;
+ --ol:-.07em -.07em 0 #000,.07em -.07em 0 #000,-.07em .07em 0 #000,.07em .07em 0 #000,0 .12em 0 #000;
+ --btn-bdw:3px;--btn-bd:#000;--btn-sh:inset 0 .25em 0 rgba(255,255,255,.28),0 2px 0 #000;--btn-ts:var(--ol);--hud-ts:var(--ol);
+ --ic-line:#000;--ic-w:2.3;--ic-filter:none;--tile-rad:10px;--tile-bdw:2px;--slot-rad:6px;--slot-bdw:2px;--menu-cols:2;
+ --win-bdw:1px;--line:#2A2418;--x-rad:50%;--key-bg:#000;--key-bd:1px solid #555;--sel:#FFC21A}
+
+/* ---------- shared components ---------- */
+.ic{width:1em;height:1em;flex:none;overflow:visible;filter:var(--ic-filter,none);vertical-align:-.15em}
+/* Selectors match the <symbol> originals (not the <use> context); colors arrive by inheritance from .ic. */
+.f1{fill:var(--c1);stroke:var(--ic-line,#000);stroke-width:var(--ic-w,1.5);stroke-linejoin:round}
+.f2{fill:var(--c2,var(--c1));stroke:var(--ic-line,#000);stroke-width:var(--ic-w,1.5);stroke-linejoin:round}
+.dk{fill:var(--ic-line,#000)}
+.ln{fill:none;stroke:var(--ic-line,#000);stroke-width:var(--ic-w,1.5);stroke-linecap:round;stroke-linejoin:round}
+.lw{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round}
+
+.frame{position:relative;aspect-ratio:16/9;container-type:inline-size;border-radius:12px;overflow:hidden;background:#111;margin:10px 0 4px}
+.frame .bg{position:absolute;inset:-24px;background-size:cover;background-position:center;filter:blur(7px) brightness(.6) saturate(.85)}
+.hud{position:absolute;inset:0;font-family:var(--font-b);color:var(--tx)}
+.hud>*{position:absolute}
+.rbx{top:1.6%;left:1.2%;display:flex;gap:.5cqw;opacity:.55}
+.rbx i{width:3.2cqw;height:3.2cqw;border-radius:.8cqw;background:rgba(20,20,25,.8);display:block}
+.rbx span{font:500 .8cqw "Segoe UI";color:#ddd;align-self:center;margin-left:.3cqw}
+
+.pill{display:inline-flex;align-items:center;gap:.45em;background:var(--surf);border:var(--bdw) solid var(--bd);border-radius:var(--rad-s);padding:.38em .75em;font:600 1.3cqw/1.1 var(--font-h);text-shadow:var(--hud-ts);white-space:nowrap}
+.pill .ic{font-size:1.45em}
+.pill small{font:600 .68em var(--font-b);color:var(--tx2);text-transform:uppercase;letter-spacing:.05em;text-shadow:none}
+.t-b .pill small{text-shadow:var(--ol);color:#fff}
+.chip{display:inline-flex;align-items:center;gap:.4em;font:600 .95cqw/1 var(--font-b);padding:.4em .75em;border-radius:var(--rad-s);background:var(--surf);border:var(--bdw) solid var(--bd);color:var(--tx2);white-space:nowrap;text-shadow:var(--hud-ts)}
+.chip.neg{border-color:var(--neg);color:var(--neg-tx)}
+.chip.acc{border-color:var(--acc);color:#fff}
+.t-b .chip{color:#fff}
+
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.45em;font:var(--btn-w) 1.25cqw/1 var(--font-btn);font-style:var(--btn-fs);color:#fff;border:var(--btn-bdw) solid var(--btn-bd);border-radius:var(--rad);padding:.6em 1em;box-shadow:var(--btn-sh);text-shadow:var(--btn-ts);background:var(--surf2);white-space:nowrap}
+.btn .ic{font-size:1.35em}
+.btn.pos{background:var(--pos-bg)}.btn.neg{background:var(--neg-bg)}
+.btn.gold{background:var(--gold-bg);color:var(--gold-tx)}
+.btn.sec{background:var(--surf2);border-color:var(--sec-bd)}
+.btn.dis{background:var(--surf3);color:var(--txm);box-shadow:none}
+.t-b .btn.dis{color:#fff;opacity:.8}
+.btn.big{font-size:2.2cqw;padding:.5em 1.7em}
+.btn .sub{display:block;font:600 .72em/1.2 var(--font-b);font-style:normal;opacity:.9;margin-top:.2em}
+.btn .col{display:flex;flex-direction:column;align-items:flex-start}
+.price{display:inline-flex;align-items:center;gap:.25em;font-family:var(--font-h);font-style:normal;margin-left:.3em}
+.price.bad{color:var(--neg-tx)}
+.badge{position:absolute;top:-.55em;right:-.55em;background:var(--neg);color:#fff;font:700 .8em/1 var(--font-b);font-style:normal;padding:.28em .42em;border-radius:999px;border:2px solid var(--ic-line);text-shadow:none}
+.key{position:absolute;top:-.55em;left:-.55em;min-width:1.6em;height:1.6em;border-radius:50%;background:var(--key-bg);border:var(--key-bd);color:#fff;font:700 .72em/1.45em var(--font-b);font-style:normal;text-align:center;text-shadow:none}
+
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3em;width:6.4cqw;height:6.4cqw;background:var(--surf);border:var(--tile-bdw) solid var(--bd);border-radius:var(--tile-rad);font:600 .95cqw/1 var(--font-h);text-shadow:var(--hud-ts)}
+.tile .ic{font-size:2.7cqw}
+.menu{display:grid;grid-template-columns:repeat(var(--menu-cols),auto);gap:.9cqw}
+.t-a .tile{flex-direction:row;justify-content:flex-start;width:11.5cqw;height:3.7cqw;padding:0 .9em;gap:.6em;font-size:1.05cqw}
+.t-a .tile .ic{font-size:2cqw}
+.t-b .menu{gap:2.3cqw}
+.t-b .tile{width:5.4cqw;height:5.4cqw}
+.t-b .tile .lab{position:absolute;bottom:-1.45em;white-space:nowrap}
+.t-b .tile .ic{font-size:3cqw}
+.t-c .tile{border-color:var(--tc);background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.75)),var(--tc)}
+.t-c .tile .lab{font:900 1cqw/1 "Segoe UI",sans-serif;font-style:italic;margin-top:-.3em}
+.t-c .tile .ic{font-size:3cqw}
+.iconbtn{position:relative;width:3.5cqw;height:3.5cqw;display:grid;place-items:center;background:var(--surf);border:var(--bdw) solid var(--bd);border-radius:var(--rad-s)}
+.t-b .iconbtn{border-radius:50%}
+.iconbtn .ic{font-size:2cqw}
+
+/* lobby */
+.cur{top:2.2%;left:50%;transform:translateX(-50%);display:flex;gap:.6cqw}
+.mutator{top:10.2%;left:50%;transform:translateX(-50%)}
+.tr{top:2.2%;right:1.4%;display:flex;gap:.55cqw}
+.rcol{top:13%;right:1.4%;display:flex;flex-direction:column;gap:.75cqw;width:15.5cqw}
+.rcol .btn{justify-content:flex-start;padding:.5em .8em}
+.lmenu{left:1.4%;top:21%}
+.play{left:50%;bottom:3%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.7cqw}
+.hint{font:600 1.05cqw var(--font-h);color:var(--tx2);text-shadow:var(--hud-ts)}
+.t-b .hint{color:#fff}
+.xp{display:flex;align-items:center;gap:.7em;background:var(--surf);border:var(--bdw) solid var(--bd);border-radius:var(--rad-s);padding:.38em .85em;font:600 1.05cqw var(--font-h);width:29cqw;text-shadow:var(--hud-ts)}
+.xp .track{flex:1;height:.75cqw;background:var(--surf3);border-radius:99px;overflow:hidden;border:1px solid rgba(0,0,0,.25)}
+.xp .track i{display:block;height:100%;width:53%;background:var(--xp)}
+.xp small{font:600 .85em var(--font-b);color:var(--tx2);text-shadow:none}
+.t-b .xp small{color:#fff;text-shadow:var(--ol)}
+
+/* match */
+.status{top:2.2%;left:50%;transform:translateX(-50%);display:flex;gap:.6cqw;align-items:center}
+.chips{top:10.3%;left:50%;transform:translateX(-50%);display:flex;gap:.5cqw}
+.toast{top:17.5%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.45em;font:600 1.35cqw var(--font-h);color:var(--gold);text-shadow:0 0 .4em rgba(0,0,0,.9),var(--hud-ts);white-space:nowrap}
+.toast .ic{font-size:1.4em}.toast span{color:var(--tx2);font-size:.8em}
+.t-b .toast span{color:#fff}
+.mbtn{left:1.4%;top:21%}
+.econ{left:1.4%;bottom:3%;display:flex;flex-direction:column;gap:.7cqw;align-items:stretch;width:15.5cqw}
+.econ .pill{font-size:1.9cqw;justify-content:space-between}
+.econ .btn{justify-content:space-between;padding:.55em .8em}
+.bar{left:50%;bottom:3%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.7cqw}
+.bar .chip{font-size:.95cqw}
+.slots{display:flex;gap:.55cqw}
+.t-b .slots{gap:.8cqw}
+.slot{position:relative;width:4.7cqw;height:4.7cqw;background:var(--surf);border:var(--slot-bdw) solid var(--rc,var(--bd));border-radius:var(--slot-rad);display:grid;place-items:center}
+.slot>.ic{font-size:2.5cqw;margin-top:-.6cqw}
+.slot .em{position:absolute;top:.25cqw;right:.25cqw;font-size:1.25cqw}
+.slot .n{position:absolute;top:.15cqw;left:.35cqw;font:700 .85cqw var(--font-h);text-shadow:var(--hud-ts)}
+.t-b .slot .n{top:-.4cqw;left:-.2cqw;font-size:1.05cqw}
+.slot .g{position:absolute;bottom:.3cqw;left:0;right:0;text-align:center;font:700 .78cqw/1 var(--font-h);letter-spacing:.06em;text-shadow:0 1px 1px rgba(0,0,0,.8)}
+.slot.sel{box-shadow:0 0 0 .22cqw var(--sel)}
+.slot.empty{opacity:.5}
+.actions{right:1.4%;bottom:3%;display:flex;flex-direction:column;align-items:flex-end;gap:.7cqw}
+.row1{display:flex;gap:.55cqw;align-items:center}
+.seg{display:inline-flex;border:var(--bdw) solid var(--bd);border-radius:var(--rad-s);overflow:hidden;background:var(--surf)}
+.seg span{padding:.45em .8em;font:600 1.05cqw/1 var(--font-h);text-shadow:var(--hud-ts)}
+.seg .on{background:var(--surf3)}
+.t-b .seg .on{background:#FFE14D;color:#0B1B2B;text-shadow:none}
+.t-c .seg .on{background:var(--gold);color:#000;text-shadow:none}
+.actions .neg{font-size:1.05cqw;padding:.5em .9em}
+
+/* window (tower panel) */
+.win{position:relative;background:var(--surf);border:var(--win-bdw) solid var(--bd);border-radius:var(--rad);color:var(--tx);font:15px/1.4 var(--font-b);max-width:640px;box-shadow:0 14px 40px rgba(0,0,0,.45);margin:12px 0 4px}
+.t-a .win{background:rgba(14,16,34,.96)}
+.t-c .win{background:rgba(8,8,12,.97);margin-top:34px}
+.win-h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.title{font:600 21px/1.1 var(--font-h);text-shadow:var(--hud-ts)}
+.t-c .title{background:linear-gradient(90deg,#D23CFF,#7A2BFF);border:2px solid #000;transform:skewX(-12deg);padding:6px 20px;margin:-32px 0 0 -8px;font:900 21px/1.1 "Segoe UI",sans-serif;font-style:italic}
+.t-c .title>span{display:inline-block;transform:skewX(12deg)}
+.rar{display:inline-block;font:600 13px/1 var(--font-h);padding:5px 10px;border-radius:var(--rad-s);border:2px solid var(--rc);color:#fff;background:color-mix(in srgb,var(--rc) 28%,var(--surf2));text-shadow:var(--hud-ts)}
+.x{margin-left:auto;width:32px;height:32px;border-radius:var(--x-rad);background:var(--neg-bg);border:var(--btn-bdw) solid var(--btn-bd);display:grid;place-items:center;box-shadow:var(--btn-sh)}
+.x .ic{font-size:16px}
+.win-b{display:grid;grid-template-columns:190px 1fr;gap:14px;padding:14px}
+.portrait{position:relative;aspect-ratio:1;border-radius:var(--rad-s);background:radial-gradient(circle at 50% 62%,color-mix(in srgb,var(--rc) 60%,transparent),transparent 68%),var(--surf2);display:grid;place-items:center;border:var(--bdw) solid var(--rc)}
+.portrait>.ic{font-size:92px}
+.portrait .em{position:absolute;right:10px;top:10px;font-size:30px}
+.lvl{display:flex;justify-content:space-between;margin-top:10px;font:600 14px var(--font-h);text-shadow:var(--hud-ts)}
+.seg5{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:6px}
+.seg5 i{height:8px;border-radius:3px;background:var(--surf3)}.seg5 i.on{background:var(--pos)}
+.target{display:flex;align-items:center;justify-content:space-between;margin-top:12px;background:var(--surf2);border-radius:var(--rad-s);padding:6px;border:var(--bdw) solid var(--bd)}
+.target div{text-align:center;font-size:12px;color:var(--tx2);line-height:1.2}
+.target b{display:block;font:600 14px var(--font-h);color:var(--tx);text-shadow:var(--hud-ts)}
+.arr{width:28px;height:28px;border-radius:var(--rad-s);background:var(--surf3);display:grid;place-items:center;font:700 13px var(--font-h)}
+.nexth{font:600 14px var(--font-h);color:var(--tx2);margin-bottom:8px;text-shadow:var(--hud-ts)}
+.t-b .nexth,.t-b .target div,.t-b .note{color:#fff}
+.srow{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--surf2);border-radius:var(--rad-s);margin-bottom:6px;border:var(--bdw) solid transparent}
+.t-c .srow{border-color:#2A2418}
+.srow .ic{font-size:22px}
+.srow .k{color:var(--tx2);flex:1}
+.t-b .srow .k{color:#fff}
+.srow .v{font:600 15px var(--font-h);text-shadow:var(--hud-ts);white-space:nowrap}
+.srow .v em{font-style:normal;color:var(--tx2);margin:0 .3em}
+.srow .d{color:var(--pos-tx);font:600 13px var(--font-h);min-width:48px;text-align:right;text-shadow:var(--hud-ts)}
+.note{font-size:13px;color:var(--tx2);margin:8px 0 12px}
+.need{font-size:13px;color:var(--neg-tx);margin-top:7px;text-align:center;font-weight:600}
+.win .btn{font-size:16px}
+.upg{width:100%;justify-content:space-between;padding:.7em 1em}
+.win-f{display:flex;gap:10px;padding:0 14px 14px;align-items:center}
+.win-f .mut2{font-size:12px;color:var(--txm)}
+.t-b .win-f .mut2{color:#fff}
+
+/* kit */
+.kit{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}
+.kitbox{background:var(--surf);border:var(--win-bdw) solid var(--bd);border-radius:var(--rad);padding:14px 16px;color:var(--tx);font-family:var(--font-b)}
+.t-a .kitbox{background:rgba(14,16,34,.96)}.t-c .kitbox{background:#0b0b10}
+.kitbox h3{font:600 16px var(--font-h);text-shadow:var(--hud-ts);margin-bottom:10px}
+.sw{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.sw div{font-size:11px;color:var(--tx2);line-height:1.25}
+.t-b .sw div{color:#fff}
+.sw i{display:block;height:40px;border-radius:var(--rad-s);border:1px solid rgba(255,255,255,.15);margin-bottom:4px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}.btns .btn{font-size:15px}
+.rars{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.grades span{font:700 20px var(--font-h);margin-right:12px;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.icons{display:grid;grid-template-columns:repeat(6,1fr);gap:12px 8px}
+.icons div{text-align:center;font-size:11px;color:var(--tx2)}
+.t-b .icons div{color:#fff}
+.icons .ic{font-size:34px;display:block;margin:0 auto 4px}
+.type .h{font:600 26px/1.1 var(--font-h);text-shadow:var(--hud-ts)}
+.t-c .type .h{font:900 26px/1.1 "Segoe UI",sans-serif;font-style:italic}
+.type p{margin:6px 0 0;color:var(--tx2)}
+.t-b .type p{color:#fff}
+@media(max-width:820px){.kit{grid-template-columns:1fr}.win-b{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle class="f1" cx="12" cy="12" r="9"/><circle class="f2" cx="12" cy="12" r="5.6"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path class="f1" d="M3 18 4.5 7 9 11l3-6 3 6 4.5-4L21 18z"/><rect class="f2" x="3" y="16.5" width="18" height="3.5" rx="1"/></symbol>
+  <symbol id="i-gem" viewBox="0 0 24 24"><path class="f1" d="M7 4h10l4 6-9 11L3 10z"/><path class="ln" d="M3 10h18M12 21 8.5 10 10 4M12 21l3.5-11L14 4" style="stroke-width:1"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path class="f1" d="M12 20.5s-8-4.9-8-11A4.4 4.4 0 0 1 12 6.8a4.4 4.4 0 0 1 8 2.7c0 6.1-8 11-8 11z"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path class="ln" d="M6 3v18" style="stroke-width:2.6"/><path class="f1" d="M6 4h12l-3 4 3 4H6z"/></symbol>
+  <symbol id="i-skull" viewBox="0 0 24 24"><path class="f1" d="M12 3a8 8 0 0 0-8 8c0 3 1.6 4.6 3 5.4V20h10v-3.6c1.4-.8 3-2.4 3-5.4a8 8 0 0 0-8-8z"/><circle class="dk" cx="9" cy="11" r="2"/><circle class="dk" cx="15" cy="11" r="2"/><path class="ln" d="M10 20v-2.5M14 20v-2.5" style="stroke-width:1.2"/></symbol>
+  <symbol id="i-sword" viewBox="0 0 24 24"><path class="f1" d="M20.5 3.5 19.3 8.8 9.6 18.4l-4-4 9.7-9.7z"/><path class="ln" d="M4 13l7 7" style="stroke-width:2.6"/><path class="ln" d="M3 21l3.5-3.5" style="stroke-width:2.6"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle class="f1" cx="12" cy="12" r="9"/><circle class="f2" cx="12" cy="12" r="5.5"/><circle class="f1" cx="12" cy="12" r="2.2"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path class="f1" d="M13.5 2 4.5 14h7l-1.5 8 9-12h-7z"/></symbol>
+  <symbol id="i-splash" viewBox="0 0 24 24"><path class="f1" d="M12 2l2.2 5.3L19.8 5l-2.3 5.6L22 12l-4.5 1.4L19.8 19l-5.6-2.3L12 22l-2.2-5.3L4.2 19l2.3-5.6L2 12l4.5-1.4L4.2 5l5.6 2.3z"/><circle class="f2" cx="12" cy="12" r="3.6"/></symbol>
+  <symbol id="i-dice" viewBox="0 0 24 24"><rect class="f1" x="3.5" y="3.5" width="17" height="17" rx="4"/><circle class="dk" cx="8.3" cy="8.3" r="1.5"/><circle class="dk" cx="15.7" cy="8.3" r="1.5"/><circle class="dk" cx="12" cy="12" r="1.5"/><circle class="dk" cx="8.3" cy="15.7" r="1.5"/><circle class="dk" cx="15.7" cy="15.7" r="1.5"/></symbol>
+  <symbol id="i-pack" viewBox="0 0 24 24"><path class="ln" d="M9 6.5V4.5h6v2"/><rect class="f1" x="5" y="6" width="14" height="15" rx="4"/><rect class="f2" x="8" y="12" width="8" height="5.5" rx="1.5"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path class="ln" d="M9 8.5V6.5a3 3 0 0 1 6 0v2"/><path class="f1" d="M4.5 8h15l-1.3 12.5H5.8z"/><circle class="f2" cx="12" cy="13.5" r="2"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path class="f1" d="M12 3l8 8.5h-5V21H9v-9.5H4z"/></symbol>
+  <symbol id="i-stats" viewBox="0 0 24 24"><rect class="f1" x="3.5" y="12" width="4.5" height="8.5" rx="1"/><rect class="f2" x="9.75" y="7" width="4.5" height="13.5" rx="1"/><rect class="f1" x="16" y="3.5" width="4.5" height="17" rx="1"/></symbol>
+  <symbol id="i-paw" viewBox="0 0 24 24"><ellipse class="f1" cx="12" cy="15.8" rx="5.2" ry="4.6"/><circle class="f1" cx="5.6" cy="10.2" r="2.3"/><circle class="f1" cx="9.6" cy="6.3" r="2.3"/><circle class="f1" cx="14.4" cy="6.3" r="2.3"/><circle class="f1" cx="18.4" cy="10.2" r="2.3"/></symbol>
+  <symbol id="i-scroll" viewBox="0 0 24 24"><rect class="f1" x="5.5" y="3" width="13" height="18" rx="2"/><path class="ln" d="M9 8h6M9 12h6M9 16h3.5" style="stroke-width:1.4"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect class="f1" x="4" y="10" width="16" height="10.5" rx="1.5"/><rect class="f2" x="3" y="7" width="18" height="4" rx="1"/><path class="f2" d="M10.5 7h3v13.5h-3z"/><path class="ln" d="M12 7c-1.5-3.5-5-3.5-5-1.2C7 7 9.5 7 12 7zm0 0c1.5-3.5 5-3.5 5-1.2C17 7 14.5 7 12 7z" style="stroke-width:1.3"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><g class="f1"><rect x="10.3" y="1.8" width="3.4" height="5" rx="1"/><rect x="10.3" y="1.8" width="3.4" height="5" rx="1" transform="rotate(45 12 12)"/><rect x="10.3" y="1.8" width="3.4" height="5" rx="1" transform="rotate(90 12 12)"/><rect x="10.3" y="1.8" width="3.4" height="5" rx="1" transform="rotate(135 12 12)"/><rect x="10.3" y="1.8" width="3.4" height="5" rx="1" transform="rotate(180 12 12)"/><rect x="10.3" y="1.8" width="3.4" height="5" rx="1" transform="rotate(225 12 12)"/><rect x="10.3" y="1.8" width="3.4" height="5" rx="1" transform="rotate(270 12 12)"/><rect x="10.3" y="1.8" width="3.4" height="5" rx="1" transform="rotate(315 12 12)"/></g><circle class="f1" cx="12" cy="12" r="6.6"/><circle class="dk" cx="12" cy="12" r="2.4"/></symbol>
+  <symbol id="i-invite" viewBox="0 0 24 24"><circle class="f1" cx="9.5" cy="8" r="4"/><path class="f1" d="M2.5 20.5c0-4.2 3-6.8 7-6.8s7 2.6 7 6.8z"/><path class="ln" d="M19 7.5v6.5M15.75 10.75h6.5" style="stroke-width:2.6"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 24 24"><path class="f1" d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v8a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2z"/><path class="ln" d="M9.5 7.5v9" style="stroke-dasharray:1.6 1.6;stroke-width:1.3"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect class="f1" x="6" y="4.5" width="4.2" height="15" rx="1.2"/><rect class="f1" x="13.8" y="4.5" width="4.2" height="15" rx="1.2"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><rect class="f1" x="3.5" y="5" width="17" height="3.2" rx="1.6"/><rect class="f1" x="3.5" y="10.4" width="17" height="3.2" rx="1.6"/><rect class="f1" x="3.5" y="15.8" width="17" height="3.2" rx="1.6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path class="lw" d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-tower" viewBox="0 0 24 24"><path class="f2" d="M6.5 22V11h11v11z"/><path class="f1" d="M5.5 11.5V6h2.6v2.3h2.3V6h3.2v2.3h2.3V6h2.6v5.5z"/><rect class="dk" x="10.5" y="15" width="3" height="4" rx="1.5"/></symbol>
+  <symbol id="i-curse" viewBox="0 0 24 24"><path class="f1" d="M12 2.5c1 3.5 5.5 5 5.5 10a5.5 5.5 0 0 1-11 0c0-2.2 1-3.4 2-4.5.3 1.6 1 2.5 2 2.8C9.8 7.7 11 5 12 2.5z"/></symbol>
+  <symbol id="i-perk" viewBox="0 0 24 24"><path class="f1" d="M12 2.5l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 16.8 6.2 20l1.4-6.4L2.7 9.2l6.5-.7z"/></symbol>
+ </defs>
+</svg>
+
+<div class="wrap">
+<h1>UI-Vorlagen zur Auswahl</h1>
+<p class="lede">Dreimal dieselben Bildschirme aus unserem Spiel, also Lobby, Match, Turm-Fenster und Bausteine, in drei Stilrichtungen. Die Anordnung und die Bedeutung der Farben sind in allen drei Vorlagen gleich, nur der Look unterscheidet sich. Die Namen stammen aus dem Spiel, die Zahlen sind Beispielwerte. Der Hintergrund ist ein unscharfer Screenshot aus dem Spiel.</p>
+
+<div class="tabs" id="tabs">
+ <button data-t="ov" class="on">Überblick</button>
+ <button data-t="now">Heute</button>
+ <button data-t="a">A · Ruhig &amp; klar</button>
+ <button data-t="b">B · Bunt &amp; Cartoon</button>
+ <button data-t="c">C · Dunkel &amp; krass</button>
+ <button data-t="vgl">Vergleich 06.12.</button>
+</div>
+
+<section class="tab on" id="tab-ov">
+ <h2>Die drei Richtungen im Vergleich</h2>
+ <table class="cmp">
+  <tr><th></th><th>A · Ruhig &amp; klar</th><th>B · Bunt &amp; Cartoon</th><th>C · Dunkel &amp; krass</th></tr>
+  <tr><td>Vorbild</td><td>Tower Defense Simulator</td><td>Toilet Tower Defense</td><td>Anime Crusaders X</td></tr>
+  <tr><td>Wirkung</td><td>aufgeräumt, erwachsen, passt zum Roguelike und zur dunklen Lobby</td><td>freundlich, sehr gut lesbar, sehr junge Zielgruppe</td><td>hochwertig, viel Energie, starke Belohnungsmomente</td></tr>
+  <tr><td>Flächen</td><td>dunkles Blau, dünner Rand, kleine Ecken</td><td>Himmelblau, dicke schwarze Kontur, runde Ecken</td><td>fast schwarz, dünner Rand in Bronze, kleine Ecken</td></tr>
+  <tr><td>Knöpfe</td><td>ruhige Vollfarbe, ohne Textkontur</td><td>knallige Vollfarbe, 3D-Kante, Text mit Kontur</td><td>satte Farbe, schwarzer Rand, fette kursive Schrift</td></tr>
+  <tr><td>Icons</td><td>flach, dünne Kontur, leicht gedämpft</td><td>dicke Kontur, kräftige Farben</td><td>dicke schwarze Kontur, Comic-Stil</td></tr>
+  <tr><td>Aufwand</td><td><b>gering:</b> die dunkle Basis ist schon da; Farb-Tokens, Verläufe raus, flache Icons</td><td><b>hoch:</b> alle Flächen neu und hell; die dunkle Lobby passt dann nicht mehr</td><td><b>mittel bis hoch:</b> die dunkle Basis ist da, aber es braucht illustrierte Icons und Titelbänder</td></tr>
+  <tr><td>Risiko</td><td>kann nüchtern wirken, wenn die Icons schwach sind</td><td>die düstere Roguelike- und Fluch-Stimmung geht verloren</td><td>steht und fällt mit der Icon-Qualität; Anime-Genre-Look</td></tr>
+ </table>
+ <h2>In allen drei Vorlagen gleich</h2>
+ <div class="same">
+  <div class="card"><b>Farbe heißt immer dasselbe</b>Grün für Start, Kauf und Plus. Rot für Verkaufen, End Run und „zu teuer“. Gold für Währung. Die Seltenheit nutzt die Farben aus der TowerConfig.</div>
+  <div class="card"><b>Status oben Mitte</b>Leben, Welle und Gegner als kleine Pillen statt der lila Box oben links. Perks, Flüche und Mutator stehen als Chips darunter.</div>
+  <div class="card"><b>Linke Leiste klappt im Match ein</b>Ein einziger „Menu“-Knopf. In der Lobby bleibt die Leiste offen.</div>
+  <div class="card"><b>Rechts die Aktionen</b>Großes „Start Wave“, Tempo und Pause. „End Run“ wird klein und rot statt groß und magenta.</div>
+  <div class="card"><b>Turm-Fenster als Vergleich</b>„alt → neu“ mit grünem Plus. Der Preis wird rot, wenn das Gold nicht reicht, und das Fenster sagt, wie viel fehlt.</div>
+  <div class="card"><b>Eigene Icons statt Emojis</b>Ein Icon-Satz in einem Stil. Emojis sehen auf jedem Gerät anders aus und passen nicht zusammen.</div>
+ </div>
+ <p class="small mut" style="margin-top:14px">Schriften im Spiel: Fredoka One und Builder Sans. Hier stehen Fredoka (aus dem Netz) und Segoe UI als Ersatz. Ohne Internet zeigt die Seite Systemschriften. Tastenkürzel-Badges (I, S, U …) erscheinen nur am PC, Touch-Ziele werden mindestens 44 px groß.</p>
+</section>
+
+<section class="tab" id="tab-now">
+ <h2>So sieht es heute aus</h2>
+ <div class="grid2">
+  <figure><img src="img/03-lobby.jpg" alt="Lobby heute"><figcaption>Lobby: Neon-Lila, -Pink, -Grün und -Türkis gemischt, zwei Leisten, Mutator-Box und Daily, Invite und Codes in drei verschiedenen Farben.</figcaption></figure>
+  <figure><img src="img/08-combat.jpg" alt="Match heute"><figcaption>Match: lila Wave/Lives-Box oben links, orange Roll-Knöpfe, Hotbar mit „E/C/C“-Buchstaben, großes magenta „End Run“.</figcaption></figure>
+ </div>
+ <div class="same">
+  <div class="card"><b>63 Hintergrundfarben</b>ohne feste Bedeutung; Grün ist mal „Start“, mal Dekoration</div>
+  <div class="card"><b>521 von 736 Elementen rund</b>dazu 278 Ränder in 42 Varianten und 9 verschiedene Eckradien</div>
+  <div class="card"><b>203 Verläufe</b>davon 67 Glanzverläufe weiß→grau, der typische Template-Look</div>
+  <div class="card"><b>81 Emojis als Icons</b>13 in festen Labels, 68 in Configs und Scripts</div>
+  <div class="card"><b>11 Textgrößen</b>statt 4 Stufen</div>
+  <div class="card"><b>Schriften passen</b>Fredoka One und Builder Sans bleiben</div>
+ </div>
+</section>
+
+<section class="tab t-a" id="tab-a"></section>
+<section class="tab t-b" id="tab-b"></section>
+<section class="tab t-c" id="tab-c"></section>
+
+<section class="tab" id="tab-vgl">
+ <h2>Stand nach Schritt 1 bis 3, dem Lobby-Menü, dem HUD-Layout und den vier Textgrößen</h2>
+ <p class="lede">Umgesetzt sind Farben und Flächen, die Knopfschrift und die Titelbänder. Dazu kommen der PLAY-Knopf, das Play-Fenster, die Bestätigungsdialoge, die Fenster für Daily, Invite und Codes und die letzten alten Farbwerte in den Scripts. Danach kam das Lobby-Menü: Die Kacheln der linken Leiste sind jetzt dunkel mit Rand in ihrer Farbe und bleiben untereinander, die Knopfreihe oben rechts ist einheitlich dunkel. Zuletzt kam das HUD-Layout: Im Match steht der Status als Pillen oben in der Mitte, darunter die Chips. In der Lobby ist der Wochen-Mutator ein kleiner Chip. Das Einklappen der Leiste im Match ist zurückgestellt, das war deine Wahl. Danach kamen die vier Textgrößen 13, 16, 22 und 30: Kleiner Text wird zur nächsten Stufe aufgerundet, Überschriften gehen zur nächstgelegenen. Am Nachmittag kam ein Abgleich mit Vorlage C dazu: schwarze Knopfränder, Bronze an Pillen und Chips, freie Hotbar, dunkle Roll-Knöpfe, neue Reihenfolge rechts unten. Er hat einen eigenen Abschnitt weiter unten. Am Abend folgten auch die Stationsfarben der Vorlage: lila Bänder in allen Fenstern, Daily gold, Invite und Codes dunkel, aktive Tabs gold. Die Zahlen in der Tabelle sind danach nicht neu gezählt. Alles ist im Testlauf geprüft, aber noch nicht veröffentlicht.</p>
+
+ <h2>Zahlen vorher und nachher</h2>
+ <table class="cmp">
+  <tr><th>Messgröße</th><th>vorher</th><th>nach Schritt 1–3</th><th>nach Lobby-Menü</th><th>Ziel aus Vorlage C</th><th>Anmerkung</th></tr>
+  <tr><td>Hintergrundfarben</td><td class="n">63</td><td class="n"><b>43</b></td><td class="n">54</td><td>wenige feste Töne</td><td>Mit dem Lobby-Menü wieder mehr: Jede Kachel hat jetzt ihren eigenen dunklen Ton in ihrer Farbe, wie in Vorlage C. Mitgezählt sind auch die versteckten Kacheln und der Dev-Knopf, zusammen 11 neue Töne.</td></tr>
+  <tr><td>Eckradien</td><td class="n">9 (3 bis 14 px)</td><td class="n"><b>7</b></td><td class="n">7</td><td>3 Stufen: 4, 6, 8 px; Kacheln 10 px</td><td>12 und 14 px sind weg. 10 px tragen die Kacheln wie in der Vorlage, dazu die Modus-Karten.</td></tr>
+  <tr><td>Ränder</td><td class="n">278 in 42 Varianten</td><td class="n">303 in 41 Varianten</td><td class="n">303 in 45 Varianten</td><td>ein Rand je Rolle</td><td>Schwarz und Bronze sind die Mehrheit. Die Kacheln haben jetzt einen Rand in ihrer Farbe. Bei den Knöpfen kommen viele Varianten vom Rand: fast schwarz mit 20 % der Knopffarbe, eine frühere bewusste Entscheidung.</td></tr>
+  <tr><td>Glanzverläufe weiß→grau</td><td class="n">18</td><td class="n">19</td><td class="n">19</td><td>kein Template-Glanz</td><td>Der alte Glanz ist weg. Gezählt werden jetzt die 16 Titelbänder, deren Schattierung gewollt ist, und die 3 Growth-Knöpfe. Verläufe gesamt: 203 → 190.</td></tr>
+  <tr><td>Schriften in Texten</td><td class="n">Builder Sans 205<br>Fredoka 90</td><td class="n">Builder Sans 186<br>Montserrat Heavy Italic 79<br>Fredoka 30</td><td class="n">Builder Sans 176<br><b>Montserrat Heavy Italic 89</b><br>Fredoka 30</td><td>Knöpfe und Titel fett kursiv, Fließtext ruhig</td><td>Die Kachel-Beschriftungen sind dazugekommen. Fredoka bleibt für Zahlen und Überschriften in Fenstern.</td></tr>
+  <tr><td>Textgrößen</td><td class="n">12</td><td class="n">12</td><td class="n">12</td><td>4 Stufen: 13, 16, 22, 30</td><td><b>Nach den vier Textgrößen: 4</b>, im gebauten GameUI und zur Laufzeit. Neu gezählt ohne skalierten Text waren es morgens 11, vor diesem Schritt 10. Die 12 in den Spalten davor stammen aus der alten Zählung. Verteilung jetzt: 13 px 79, 16 px 150, 22 px 59, 30 px 6.</td></tr>
+  <tr><td>Labels mit Emoji</td><td class="n">15</td><td class="n">15</td><td class="n">15</td><td>0, dafür ein eigener Icon-Satz</td><td>noch offen (Schritt 6)</td></tr>
+  <tr><td>UI-Elemente gesamt</td><td class="n">736</td><td class="n">712</td><td class="n">712</td><td></td><td>Alte Kopfleisten und Platten-Unterbauten sind entfernt. Nach dem HUD-Layout sind es 707: Die gemeinsame Platte hinter dem Status, ihr Unterbau und die 2 Trennlinien sind weg. Die übrigen Zeilen wurden nach dem HUD-Layout nicht neu gezählt.</td></tr>
+ </table>
+ <p class="small mut">Zählweise: Dasselbe Script lief auf der Sicherung vom Morgen (<code>ServerStorage.UIBackup_2026-12-06</code>) und auf dem aktuellen Place. Gezählt wird nur das fest gebaute GameUI, nicht die Karten und Zeilen, die erst zur Laufzeit entstehen. Die Zahlen im Tab „Heute“ stammen aus einer früheren Zählweise und weichen leicht ab, zum Beispiel 521 statt 442 runde Elemente.</p>
+
+ <h2>Lobby und Match: Vorlage C und Spiel jetzt</h2>
+ <div class="grid2">
+  <figure><img src="img/tpl-c-lobby.jpg" alt="Vorlage C, Lobby"><figcaption>Vorlage C: dunkle Kacheln im 2er-Raster mit Tasten-Badge, neutrale Icon-Knöpfe oben rechts, Mutator als kleiner Chip, PLAY ist die einzige große grüne Fläche.</figcaption></figure>
+  <figure><img src="img/c3-lobby.jpg" alt="Lobby jetzt"><figcaption>Spiel jetzt: Die linke Leiste hat dunkle Kacheln mit farbigem Rand und fett kursiver Beschriftung. Sie bleibt untereinander, das war deine Wahl. Die Reihe oben rechts ist dunkel mit Bronze-Rand. Noch im alten Stil ist die große Mutator-Box.</figcaption></figure>
+  <figure><img src="img/c2-lobby.jpg" alt="Lobby vor dem Lobby-Menü"><figcaption>Davor (nach Schritt 1–3): bunte, gefüllte Kacheln links und fünf verschiedenfarbige Knöpfe oben rechts</figcaption></figure>
+  <figure><img src="img/c3-run.jpg" alt="Match nach dem Lobby-Menü"><figcaption>Match nach dem Lobby-Menü: Im Run bleibt die Leiste zweispaltig wie bisher, mit denselben Kacheln. Der Status stand da noch als Block oben links.</figcaption></figure>
+ </div>
+
+ <h2>HUD-Layout (Schritt 4, zum Teil)</h2>
+ <div class="grid2">
+  <figure><img src="img/c4-run.jpg" alt="Match mit Status oben Mitte"><figcaption>Match jetzt: Leben und Welle als Pillen oben in der Mitte. Darunter stehen Perks, Curses, der Mutator der Woche und Auto Start. Rechts neben der Welle ist Platz für „Gegner übrig“ frei, damit die Pillen bei jeder Welle nicht springen. Das Bild zeigt nebenbei ein Schrein-Ereignis.</figcaption></figure>
+  <figure><img src="img/c4-lobby.jpg" alt="Lobby mit Mutator-Chip"><figcaption>Lobby jetzt: Der Wochen-Mutator ist ein einzeiliger Chip unter der Währungsleiste, wie in Vorlage C</figcaption></figure>
+  <figure><img src="img/c4-lobby-hover.jpg" alt="Mutator-Chip aufgeklappt"><figcaption>Mit der Maus darauf oder per Tippen klappt der Chip zum vollen Panel mit dem Effekt auf. Die Lobby ist der einzige Ort, an dem man den Effekt vor dem Run lesen kann.</figcaption></figure>
+  <figure><img src="img/c4-phone-run.jpg" alt="Match auf Galaxy A06"><figcaption>Simulation Galaxy A06 (705×338): Status und Chips oben in der Mitte, die Chips sind auf Touch höher. Darunter liegt die Kachelreihe der Leiste. Nichts überlappt. Für das Bild wurde der Match-Modus nur lokal eingeschaltet, ohne einen Run zu starten.</figcaption></figure>
+  <figure><img src="img/c4-phone-lobby.jpg" alt="Lobby auf Galaxy A06"><figcaption>Lobby auf Galaxy A06: Chip, Währungsleiste und PLAY passen. Auf dem Handy liegen die Kacheln in einer Reihe nebeneinander. So war der Kompaktmodus schon vorher gebaut, er wurde hier nicht geändert.</figcaption></figure>
+ </div>
+
+ <h2>Vier Textgrößen (Rest von Schritt 2)</h2>
+ <p>Regel: Text unter 20 px wird zur nächsten Stufe aufgerundet (14 → 16, 18 → 22), nie verkleinert. Verkleinerter Text war früher schon einmal zu klein zum Lesen. Überschriften und große Zahlen ab 20 px gehen zur nächstgelegenen Stufe (24 → 22, 32 → 30). So landen alle Fenstertitel auf 22 und nicht teils auf 30. Text, den die Scripts zur Laufzeit bauen, wird beim Erzeugen auf die Skala gesetzt.</p>
+ <p>Gemessen wurde vor und nach der Umstellung, ob Text größer ist als seine Box, auch Text, der mit „…“ gekürzt wird. Geprüft wurden Lobby, alle Fenster, das Play- und das Daily-Fenster und das Run-HUD, am PC und in der Galaxy-A06-Simulation. Ein Fall war neu: die Ei-Quoten im Pets-Fenster, die mit 16 px abgeschnitten wurden. Die Quoten müssen ganz sichtbar sein, deshalb hat diese eine Zeile 13 px. Beim offenen Mutator-Panel wurden die Kopfzeilen 4 px höher. Zwei Überläufe gab es schon vorher, sie sind nicht neu: die Dev-Knöpfe und der Hinweis „No potions yet“ im leeren Tränke-Tab.</p>
+ <div class="grid2">
+  <figure><img src="img/c1-upgrades.jpg" alt="Upgrades vorher"><figcaption>Upgrades vorher (nach Schritt 1): Titel 24, Kartennamen 15, Knöpfe 14</figcaption></figure>
+  <figure><img src="img/c5-upgrades.jpg" alt="Upgrades nachher"><figcaption>Upgrades nachher: Titel 22, Kartennamen und Knöpfe 16, Beschreibungen bleiben 13</figcaption></figure>
+  <figure><img src="img/c2-daily.jpg" alt="Daily vorher"><figcaption>Daily vor diesem Schritt</figcaption></figure>
+  <figure><img src="img/c5-daily.jpg" alt="Daily nachher"><figcaption>Daily nachher: Titel 22, Tageskarten und CLAIM-Knopf auf der Skala</figcaption></figure>
+  <figure><img src="img/c5-mutator-open.jpg" alt="Mutator-Panel offen"><figcaption>Offenes Mutator-Panel mit 16-px-Kopfzeilen, Name 22, Effekt 16 in zwei Zeilen. Alle fünf Mutator-Texte passen.</figcaption></figure>
+  <figure><img src="img/c5-phone-run.jpg" alt="Match auf Galaxy A06, vier Größen"><figcaption>Galaxy A06 mit den vier Größen: Status, Chips, Gold, Roll und Hotbar ohne Überlauf</figcaption></figure>
+ </div>
+
+ <h2>Fenster vorher und nachher</h2>
+ <div class="grid2">
+  <figure><img src="img/04-play-window.jpg" alt="Play-Fenster vorher"><figcaption>Vorher (02.12.): grüne Platte mit grünem Rand, Titel in Fredoka</figcaption></figure>
+  <figure><img src="img/c2-play.jpg" alt="Play-Fenster nachher"><figcaption>Nachher: ein Fenster wie alle anderen, mit Bronze-Rand, grünem Titelband und PLAY in fett kursiv. Die Kartenvorschau rechts hat denselben Rahmen.</figcaption></figure>
+  <figure><img src="img/02-lobby-daily.jpg" alt="Daily vorher"><figcaption>Vorher: Daily-Fenster als grüne Cartoon-Platte mit großen Ecken</figcaption></figure>
+  <figure><img src="img/c2-daily.jpg" alt="Daily nachher"><figcaption>Nachher: dunkles Fenster mit Band in der Stationsfarbe. Die Knöpfe rechts sind in fett kursiv, ihre Farben bleiben an die Stationen in der Welt gebunden.</figcaption></figure>
+  <figure><img src="img/tpl-c-window.jpg" alt="Vorlage C, Fenster"><figcaption>Vorlage C: Fenster mit Titelband, schwarz geränderten Knöpfen und roter Schließen-Taste</figcaption></figure>
+  <figure><img src="img/c2-confirm.jpg" alt="Bestätigungsdialog nachher"><figcaption>Nachher: Bestätigungsdialog mit rotem Band, rotem „Confirm“ und dunklem „Cancel“. Vorher waren das flache Builder-Sans-Knöpfe ohne Rand.</figcaption></figure>
+ </div>
+
+ <h2>Abgleich mit Vorlage C (06.12. nachmittags)</h2>
+ <p>Vorlage C wurde Stück für Stück neben das Spiel gelegt. Angepasst wurde, was abwich und nicht bewusst anders bleiben soll:</p>
+ <ul>
+  <li>Gefüllte Knöpfe haben jetzt einen rein schwarzen Rand statt fast schwarz mit 20 % Knopffarbe. Das gilt auch für PLAY.</li>
+  <li>Pillen und Chips haben Bronze-Ränder. Das sind die Währungspillen, die XP-Leiste, Leben und Welle, Gold, Türme, DPS, Auto Start, der Perks-Chip und Pause. Curses bleibt rot wie der negative Chip der Vorlage.</li>
+  <li>Die XP-Leiste füllt sich grün.</li>
+  <li>Der Hinweis über PLAY ist grau und heißt jetzt „Walk into a teleporter or press PLAY“, wie im Tutorial.</li>
+  <li>Die Hotbar-Plätze stehen frei, die Platte dahinter ist weg. Leere Plätze haben Bronze-Rand, der gewählte Platz ist gold.</li>
+  <li>Roll Tower und Roll Perk sind dunkle Zweitknöpfe mit schwarzem Rand. Reicht das Gold nicht, werden sie grau. Die Platte hinter beiden ist weg.</li>
+  <li>Rechts unten steht Start Wave oben, darunter Pause und End Run in einer Reihe. Ist Start Wave gesperrt, ist der Knopf dunkel (#26263A) statt hellgrau.</li>
+  <li>Die rote Schließen-Taste der Fenster ist rund.</li>
+  <li>Die gewählte Spielgeschwindigkeit im Upgrades-Fenster ist gold.</li>
+ </ul>
+ <p>Geprüft am PC und in der Galaxy-A06-Simulation, Lobby und Match-HUD. Das Match-HUD wurde dafür nur lokal eingeschaltet, ohne einen Run zu starten. In der Konsole stehen keine neuen Fehler. Auf dem Handy endet die Reihe mit Pause und End Run bei y = 182 von 338, über dem Sprungknopf. Sicherung vor dem Abgleich: <code>ServerStorage.UIBackup_2026-12-06_cmp</code>.</p>
+ <div class="grid2">
+  <figure><img src="img/c6-lobby-before.jpg" alt="Lobby vor dem Abgleich"><figcaption>Lobby vorher: farbige Ränder an den Pillen, weißer Hinweis über PLAY</figcaption></figure>
+  <figure><img src="img/c6-lobby.jpg" alt="Lobby nach dem Abgleich"><figcaption>Lobby nachher: Pillen und XP-Leiste mit Bronze-Rand, XP grün, grauer Hinweis, PLAY mit schwarzem Rand. Daily, Invite und Codes bleiben in ihren Stationsfarben.</figcaption></figure>
+  <figure><img src="img/c6-run-before.jpg" alt="Match vor dem Abgleich"><figcaption>Match vorher: Hotbar und Roll-Knöpfe auf einer Platte, Pause und End Run über Start Wave</figcaption></figure>
+  <figure><img src="img/c6-run.jpg" alt="Match nach dem Abgleich"><figcaption>Match nachher: Hotbar-Plätze frei, Roll als dunkle Zweitknöpfe (grau bei 0 Gold), Start Wave oben, Pause und End Run darunter</figcaption></figure>
+  <figure><img src="img/c6-upgrades.jpg" alt="Upgrades nach dem Abgleich"><figcaption>Upgrades: runde rote Schließen-Taste, gewählte Spielgeschwindigkeit gold. Der aktive Tab bleibt in der Fensterfarbe.</figcaption></figure>
+  <figure><img src="img/c6-phone-run.jpg" alt="Match auf Galaxy A06 nach dem Abgleich"><figcaption>Galaxy A06: Start Wave gesperrt und dunkel („Wave 1 in progress“), darunter Pause und End Run. Nichts liegt auf Joystick oder Sprungknopf.</figcaption></figure>
+ </div>
+
+ <h2>Stationsfarben auf Vorlage C (06.12. abends)</h2>
+ <p>Deine Entscheidung nach dem Abgleich: Auch die Stationsfarben folgen jetzt Vorlage C. Die Stationen in der Welt behalten ihre Farben, nur die Oberfläche ändert sich.</p>
+ <ul>
+  <li>Alle Fenster haben dasselbe lila Titelband (#D23CFF → #7A2BFF). Das gilt auch für Daily, Codes, das Play-Fenster und die Bestätigungsdialoge. Der Confirm-Knopf darin bleibt rot. <b>Ausnahme, erst beim Schritt-für-Schritt-Vergleich gefunden:</b> Das Turm-Fenster färbte sein Band zur Laufzeit in der Seltenheitsfarbe. Mit dem lila Verlauf mischte sich das, ein legendärer Turm bekam ein rotes Band. Inzwischen repariert: lila Band und Seltenheits-Badge, Details im nächsten Abschnitt.</li>
+  <li>Daily Reward ist ein goldener Knopf, weil es eine Belohnung ist. Invite Friends und Codes sind dunkle Zweitknöpfe mit schwarzem Rand, auch Invite im Play-Fenster.</li>
+  <li>Der aktive Tab ist gold, in Inventory, Upgrades und Shop.</li>
+ </ul>
+ <p>Geprüft am PC (Lobby, Daily, Inventory, Upgrades, Shop) und in der Galaxy-A06-Simulation (Lobby mit Daily). In der Konsole stehen keine neuen Fehler. Sicherung davor: <code>ServerStorage.UIBackup_2026-12-06_station</code>.</p>
+ <div class="grid2">
+  <figure><img src="img/c7-lobby-daily.jpg" alt="Lobby mit Daily-Fenster"><figcaption>Lobby: Daily gold, Invite und Codes dunkel, das Daily-Fenster mit lila Band statt grünem</figcaption></figure>
+  <figure><img src="img/c7-upgrades.jpg" alt="Upgrades mit goldenem Tab"><figcaption>Upgrades: lila Band statt blauem, aktiver Tab „All“ gold wie die gewählte Spielgeschwindigkeit</figcaption></figure>
+  <figure><img src="img/c7-inventory.jpg" alt="Inventory mit goldenem Tab"><figcaption>Inventory: lila Band, aktiver Tab „Towers“ gold. Für das Bild wurde das Fenster lokal in die Mitte gesetzt, siehe Hinweis unten.</figcaption></figure>
+  <figure><img src="img/c7-phone-daily.jpg" alt="Galaxy A06 mit Daily"><figcaption>Galaxy A06: dieselben Knöpfe und Bänder, das Layout ist unverändert</figcaption></figure>
+ </div>
+ <p class="small mut">Nebenbefund zur Umstellung: Inventory und Shop öffnen am rechten Rand, zum Teil außerhalb des Bilds. Beide Fenster haben eine gespeicherte Zieh-Position in den Spielerdaten (<code>UserPlaced</code>). Das kommt nicht von dieser Änderung. Zurücksetzen lässt sich das in den Settings.</p>
+
+ <h2>Vorlage C Schritt für Schritt gegen das Spiel (06.12. abends)</h2>
+ <p>Grundlage sind der Code der Vorlage, also Farben, Knöpfe, Lobby, Match, Turm-Fenster und Baukasten, und das Spiel nach der Umstellung der Stationsfarben. Lobby und Match sind am PC aufgenommen. Das Match-HUD wurde dafür nur lokal eingeschaltet, ohne einen Run zu starten. Das Turm-Fenster braucht einen gesetzten Turm, deshalb wurde es nur lokal eingeblendet, mit Beispieltext und der Seltenheitsfarbe „Legendary“, die das Spiel zur Laufzeit setzt. Die übrigen Inhalte des Turm-Fensters stammen aus dem Code.</p>
+ <table class="cmp">
+  <tr><th>#</th><th>Element</th><th>Vorlage C</th><th>Spiel jetzt</th><th>Stand</th></tr>
+  <tr><td colspan="5"><b>Baukasten</b></td></tr>
+  <tr><td>1</td><td>Farben</td><td>fast schwarze Flächen, Bronze-Rand, Gold, Grün, Rot, Lila als Akzent</td><td>dieselben Töne im HudStyle</td><td><span class="st ok">erfüllt</span></td></tr>
+  <tr><td>2</td><td>Knöpfe</td><td>grün, rot, gold, dunkel, gesperrt; schwarzer 3-px-Rand, fett kursiv</td><td>dieselben fünf Arten mit schwarzem Rand</td><td><span class="st ok">erfüllt</span></td></tr>
+  <tr><td>3</td><td>Seltenheitsfarben</td><td>Common grau, Rare blau, Epic lila, Legendary gold</td><td>dieselben Werte aus der TowerConfig</td><td><span class="st ok">erfüllt</span></td></tr>
+  <tr><td>4</td><td>Werte-Noten</td><td>S gold, A lila, B blau, C hellgrau, D grau, E orange, F rot</td><td>S gold, A orange, B lila, C blau, D grün, E weiß, F grau (StatConfig)</td><td><span class="st no">anders</span></td></tr>
+  <tr><td>5</td><td>Schrift</td><td>vier Größen, Knöpfe und Titel fett kursiv</td><td>13, 16, 22, 30; Montserrat Heavy Italic</td><td><span class="st ok">erfüllt</span></td></tr>
+  <tr><td>6</td><td>Icon-Satz</td><td>24 gezeichnete Icons mit schwarzer Kontur</td><td>Emojis. Das Herz in der Leben-Pille ist ein rotes Quadrat.</td><td><span class="st no">offen</span></td></tr>
+  <tr><td colspan="5"><b>Lobby</b></td></tr>
+  <tr><td>7</td><td>Währungen oben Mitte</td><td>Pille mit Icon, Wert und kleiner Beschriftung</td><td>gleich</td><td><span class="st ok">erfüllt</span></td></tr>
+  <tr><td>8</td><td>Wochen-Mutator</td><td>lila Chip mit Fluch-Icon</td><td>lila Chip ohne Icon</td><td><span class="st ok">erfüllt</span></td></tr>
+  <tr><td>9</td><td>Icon-Knöpfe oben rechts</td><td>3 dunkle Knöpfe mit Bronze-Rand, rotes Badge</td><td>5 Knöpfe im selben Stil, das Spiel hat mehr Fenster</td><td><span class="st ok">erfüllt</span></td></tr>
+  <tr><td>10</td><td>Daily, Invite, Codes</td><td>Daily gold, Invite und Codes dunkel</td><td>gleich</td><td><span class="st ok">erfüllt</span></td></tr>
+  <tr><td>11</td><td>Menü-Kacheln</td><td>2er-Raster, Tasten-Badges, Farben braun, pink, grün, orange</td><td>eine Spalte, ohne Tasten (beides deine Wahl), Farben lila, gold, blau, pink (Stationen)</td><td><span class="st part">teilweise</span></td></tr>
+  <tr><td>12</td><td>PLAY mit Hinweis und XP</td><td>Hinweis grau, PLAY grün, XP-Leiste grün</td><td>gleich; dazu ein grüner Leuchtrahmen um PLAY als Wegweiser</td><td><span class="st ok">erfüllt</span></td></tr>
+  <tr><td>13</td><td>Platz oben links</td><td>frei für die Roblox-Leiste</td><td>Hammer-Knopf (Dev-Panel), darunter „Hide“ über der Leiste</td><td><span class="st part">zusätzlich</span></td></tr>
+  <tr><td colspan="5"><b>Match</b></td></tr>
+  <tr><td>14</td><td>Status-Pillen</td><td>Icon zuerst: Herz 2/10, Flagge Wave 3 / 20, Totenkopf 0 left</td><td>Beschriftung zuerst: „LIVES ■ 10 / 10“, „WAVE 1“ ohne Gesamtzahl. Gegner erscheinen während der Welle.</td><td><span class="st part">teilweise</span></td></tr>
+  <tr><td>15</td><td>Chips</td><td>Perks und Curses mit Icon, Curses-Text rot, Mutator lila</td><td>ohne Icons, Curses-Text weiß, dazu Auto Start</td><td><span class="st part">teilweise</span></td></tr>
+  <tr><td>16</td><td>Gold-Meldung unter dem Status</td><td>„+18 Gold · Wave 2 cleared“ in Gold</td><td>nicht im Code gefunden</td><td><span class="st no">fehlt</span></td></tr>
+  <tr><td>17</td><td>Leiste als „Menu“-Knopf</td><td>eine Kachel</td><td>volle Leiste</td><td><span class="st no">offen</span> (deine Wahl: später)</td></tr>
+  <tr><td>18</td><td>Gold und Roll</td><td>Gold-Pille, Roll mit Würfel-Icon und Münz-Preis</td><td>Gold-Pille, „Roll Tower (20 Gold)“ als Text</td><td><span class="st part">teilweise</span></td></tr>
+  <tr><td>19</td><td>Chip über der Hotbar</td><td>einer: „Towers 2/10 · DPS 53“</td><td>zwei: „Towers: 0/10“ und „DPS 0 DMG 0“</td><td><span class="st part">teilweise</span></td></tr>
+  <tr><td>20</td><td>Hotbar-Plätze</td><td>Rahmen in Seltenheitsfarbe, Nummer, Noten, Typ-Icon oben rechts, gewählter Platz gold</td><td>alles außer dem Typ-Icon; oben rechts sitzt das Häkchen für „gesetzt“</td><td><span class="st part">teilweise</span></td></tr>
+  <tr><td>21</td><td>Rechte Spalte</td><td>Start Wave mit Taste Q, Tempo 1x/2x und Pause-Icon, End Run</td><td>Start Wave, Pause als Textknopf, End Run. Kein Tempo, keine Taste (das Spiel hat keine).</td><td><span class="st part">teilweise</span></td></tr>
+  <tr><td colspan="5"><b>Turm-Fenster</b></td></tr>
+  <tr><td>22</td><td>Titelband</td><td>lila Band, daneben ein Seltenheits-Badge</td><td>Seit der Reparatur lila wie alle Fenster. Davor mischte sich die Seltenheitsfarbe mit dem lila Verlauf (Legendary wurde rot), ein Fehler aus der Umstellung der Stationsfarben.</td><td><span class="st ok">erfüllt</span></td></tr>
+  <tr><td>23</td><td>Seltenheits-Badge</td><td>„Rare“ neben dem Titel</td><td>Badge in der Seltenheitsfarbe rechts auf der Zeile „Level“. Neben dem Titel ist im 240 px schmalen Fenster kein Platz.</td><td><span class="st ok">erfüllt</span></td></tr>
+  <tr><td>24</td><td>Schließen-Taste</td><td>roter Kreis</td><td>roter Kreis</td><td><span class="st ok">erfüllt</span></td></tr>
+  <tr><td>25</td><td>Aufbau</td><td>640 px, zwei Spalten: Porträt, Stufenbalken, Zielwahl links, Werte rechts</td><td>240 px schmal am rechten Rand, Werte als Textzeilen, Zielwahl ◀ ▶</td><td><span class="st part">teilweise</span></td></tr>
+  <tr><td>26</td><td>Werte-Vorschau</td><td>Zeile je Wert mit Icon, „57 → 77“ und grünem Plus</td><td>nur der jetzige Wert mit Note, keine Vorschau auf die nächste Stufe</td><td><span class="st no">fehlt</span></td></tr>
+  <tr><td>27</td><td>Upgrade zu teuer</td><td>Knopf grau, Preis rot, darunter „Need 42 more gold“</td><td>Knopf rot, „Upgrade (113 Gold)“</td><td><span class="st part">teilweise</span></td></tr>
+  <tr><td>28</td><td>Verkaufen</td><td>„Sell +47“ in Rot</td><td>„Pick Up“ grau und „Delete“ rot, ohne Betrag</td><td><span class="st own">anders</span></td></tr>
+ </table>
+ <div class="grid2">
+  <figure><img src="img/tpl-c-lobby.jpg" alt="Vorlage C, Lobby"><figcaption>Vorlage C: Lobby</figcaption></figure>
+  <figure><img src="img/c8-lobby.jpg" alt="Lobby jetzt"><figcaption>Spiel jetzt: Lobby nach der Umstellung der Stationsfarben (Punkte 7 bis 13)</figcaption></figure>
+  <figure><img src="img/c8-run.jpg" alt="Match jetzt"><figcaption>Match jetzt, nur lokal eingeschaltet: Status mit „LIVES ■“, Chips ohne Icons, zwei Chips über der Hotbar, Roll als Text (Punkte 14 bis 21)</figcaption></figure>
+  <figure><img src="img/c8-tower.jpg" alt="Turm-Fenster jetzt"><figcaption>Turm-Fenster, lokal eingeblendet mit Beispielwerten: Band in Legendary-Gold mal Lila wird rot, schmaler Aufbau ohne Vorschau (Punkte 22 bis 28)</figcaption></figure>
+  <figure><img src="img/tpl-c-window.jpg" alt="Vorlage C, Turm-Fenster"><figcaption>Vorlage C: Turm-Fenster mit lila Band, Seltenheits-Badge, Porträt und Werte-Vorschau</figcaption></figure>
+  <figure><img src="img/c9-tower-badge.jpg" alt="Turm-Fenster nach der Reparatur"><figcaption>Nach der Reparatur (lokal eingeblendet, Beispielwerte): lila Band, Badge „Legendary“ in Gold auf der Level-Zeile. Common, Rare und Epic passen ebenso und überdecken die Zeile nicht.</figcaption></figure>
+ </div>
+ <p class="small mut">Reparatur Turm-Band: Das Band wird nicht mehr in der Seltenheitsfarbe gefärbt, die Farbe steckt im neuen Badge mit Rand und 28 % Tönung wie in der Vorlage. Geändert ist nur <code>TowerClientUpgradePanel</code>, Sicherung in <code>ServerStorage.UIBackup_2026-12-06_badge</code>. Geprüft: Das Script kompiliert, das Badge entsteht beim Start, alle vier Seltenheiten passen auf die Zeile. Nicht geprüft: das Fenster mit einem echten gesetzten Turm, denn dafür müsste ein richtiger Run laufen.</p>
+
+ <h2>Vorlage C: was erfüllt ist</h2>
+ <table class="cmp">
+  <tr><th>Merkmal</th><th>Stand</th><th></th></tr>
+  <tr><td>Flächen fast schwarz</td><td><span class="st ok">erfüllt</span></td><td>Fenster, Leisten und Karten aus dem Baukasten</td></tr>
+  <tr><td>Dünner Bronze-Rand an Fenstern</td><td><span class="st ok">erfüllt</span></td><td>16 fest gebaute Fenster, dazu Daily, Invite und Codes</td></tr>
+  <tr><td>Fenstertitel als schräges Band</td><td><span class="st ok">erfüllt</span></td><td>Das Band passt sich an die Titellänge an und weicht der Schließen-Taste aus.</td></tr>
+  <tr><td>Knopfschrift fett kursiv</td><td><span class="st ok">erfüllt</span></td><td>Montserrat Heavy Italic mit schwarzer Kontur, auch auf PLAY und in den Dialogen</td></tr>
+  <tr><td>Knöpfe mit schwarzem Rand</td><td><span class="st ok">erfüllt</span></td><td>Seit dem Abgleich reines Schwarz, auch an PLAY. Vorher war der Rand fast schwarz mit 20 % Knopffarbe.</td></tr>
+  <tr><td>Pillen und Chips mit Bronze-Rand</td><td><span class="st ok">erfüllt</span></td><td>Währung, XP, Leben, Welle, Gold, Türme, DPS, Auto Start, Perks und Pause. Curses bleibt rot wie der negative Chip der Vorlage.</td></tr>
+  <tr><td>XP-Leiste grün</td><td><span class="st ok">erfüllt</span></td><td>seit dem Abgleich</td></tr>
+  <tr><td>Hotbar-Plätze frei stehend</td><td><span class="st ok">erfüllt</span></td><td>Die Platte dahinter ist weg. Leere Plätze haben Bronze-Rand, der gewählte Platz ist gold. Über der Hotbar stehen weiter zwei Chips, Türme und DPS, statt einem.</td></tr>
+  <tr><td>Roll als dunkler Zweitknopf</td><td><span class="st ok">erfüllt</span></td><td>Schwarzer Rand, grau, wenn das Gold nicht reicht. Die Platte dahinter ist weg.</td></tr>
+  <tr><td>Gesperrter Knopf dunkel</td><td><span class="st ok">erfüllt</span></td><td>Start Wave ist gesperrt #26263A statt hellgrau.</td></tr>
+  <tr><td>Schließen-Taste rund</td><td><span class="st ok">erfüllt</span></td><td>an allen Fenstern, auch an Daily, Invite und Codes</td></tr>
+  <tr><td>Aktive Auswahl gold</td><td><span class="st ok">erfüllt</span></td><td>Gewählte Spielgeschwindigkeit und aktive Tabs in Inventory, Upgrades und Shop, seit der Umstellung der Stationsfarben</td></tr>
+  <tr><td>Kleine Ecken</td><td><span class="st ok">erfüllt</span></td><td>Fenster und Knöpfe haben 6 bis 8 px, die Kacheln 10 px wie in der Vorlage.</td></tr>
+  <tr><td>Lobby-Menü aus dunklen Kacheln mit farbigem Rand</td><td><span class="st ok">erfüllt</span></td><td>Die Kacheln bleiben untereinander statt im 2er-Raster, das war deine Wahl. Die Farben bleiben an die Stationen gebunden.</td></tr>
+  <tr><td>Tasten-Badges an den Kacheln (I, S, U, P)</td><td><span class="st own">bewusst weggelassen</span></td><td>Das Spiel hat diese Tastenkürzel nicht, und S ist die Lauftaste. Ein Badge würde etwas versprechen, das nicht geht.</td></tr>
+  <tr><td>Icon-Knöpfe oben rechts neutral</td><td><span class="st ok">erfüllt</span></td><td>dunkel mit Bronze-Rand, die Farbe steckt nur noch im Icon</td></tr>
+  <tr><td>Status oben Mitte, Chips darunter</td><td><span class="st ok">erfüllt</span></td><td>Leben, Welle und Gegner als Pillen. Die Chips sind auf Touch 44 Einheiten hoch.</td></tr>
+  <tr><td>Mutator in der Lobby als kleiner Chip</td><td><span class="st ok">erfüllt</span></td><td>Klappt bei Hover oder Tippen zum vollen Panel mit Effekt auf. Ein Fenster darüber blendet ihn weiter aus.</td></tr>
+  <tr><td>Leiste im Match als ein „Menu“-Knopf</td><td><span class="st no">offen</span></td><td>zurückgestellt, deine Wahl: „später testen“</td></tr>
+  <tr><td>Rechts unten: Start Wave oben, darunter Pause und End Run (klein und rot)</td><td><span class="st ok">erfüllt</span></td><td>Seit dem Abgleich in dieser Reihenfolge. Vorher standen Pause und End Run über Start Wave.</td></tr>
+  <tr><td>Tempo 1x/2x in der rechten Spalte</td><td><span class="st no">offen</span></td><td>Die Spielgeschwindigkeit steht im Upgrades-Fenster, nicht im HUD. Sie ins HUD zu holen wäre ein eigener Schritt.</td></tr>
+  <tr><td>Illustrierte Icons statt Emojis</td><td><span class="st no">offen</span></td><td>Schritt 6; der Upload braucht deine Freigabe</td></tr>
+  <tr><td>Vier Textgrößen</td><td><span class="st ok">erfüllt</span></td><td>13, 16, 22, 30. Kleine Beschriftungen haben 16 statt 13 wie in der Vorlage, weil kleiner Text nicht verkleinert wird. Ausnahme ist die Ei-Quotenzeile mit 13.</td></tr>
+  <tr><td>Daily, Invite und Codes im selben Knopftyp</td><td><span class="st ok">erfüllt</span></td><td>Daily gold als Belohnung, Invite und Codes als dunkle Zweitknöpfe wie in der Vorlage. Bis zur Umstellung am Abend hatten sie die Farben ihrer Stationen in der Welt.</td></tr>
+  <tr><td>Titelband lila in allen Fenstern</td><td><span class="st ok">erfüllt</span></td><td>Seit der Umstellung am Abend in jedem Fenster, auch im Bestätigungsdialog. Vorher hatte das Band die Farbe der Station.</td></tr>
+ </table>
+
+ <h2>Gegen die Top-Games</h2>
+ <p>Die Recherche hatte als typisch für diesen Look festgehalten: dunkle Fenster, ein Titelband, fette kursive Knopfschrift und schwarze Konturen. Vorbild war Anime Crusaders X. Das ist jetzt im Spiel. Zwei Dinge fehlen noch, die die Top-Games darüber hinaus auszeichnen: ein durchgehender Icon-Satz in einem Stil und ein ruhiges HUD mit wenigen festen Plätzen. Das HUD hat jetzt die festen Plätze: Status oben in der Mitte, Gold und Roll links unten, Run-Knöpfe rechts unten. Der Mutator ist in der Lobby ein kleiner Hinweis wie bei den Top-Games. Ruhiger würde das Match noch durch die eingeklappte Leiste. Der Icon-Satz fehlt weiterhin. Für diesen Vergleich gab es keine neue Recherche, er stützt sich auf die vom 05.12.</p>
+</section>
+</div>
+
+<script>
+const RAR={Common:'#B4B4B4',Rare:'#468CF0',Epic:'#AA50E6',Legendary:'#F0B428'};
+const RAR_DK={Common:'#7E7E86',Rare:'#2C5FAE',Epic:'#6F2E9E',Legendary:'#A87A12'};
+const GR={S:'#F0B428',A:'#C77DFF',B:'#5AA0FF',C:'#C8C8C8',D:'#9A9AA6',E:'#F08A46',F:'#FF5A5A'};
+const IC={coin:['#FFC21A','#FFE27A'],crown:['#FFC21A','#E5A100'],gem:['#4FD2FF','#B9F0FF'],heart:['#FF4D6D'],flag:['#4F9BFF'],
+ skull:['#E9E9F0'],sword:['#D2DAEA'],target:['#FF5A5A','#FFFFFF'],bolt:['#FFD43B'],splash:['#FF8A3D','#FFD08A'],dice:['#FFFFFF'],
+ pack:['#C98A4B','#E8B57D'],bag:['#FF5FA2','#FFC1DC'],up:['#46CE6E'],stats:['#4F9BFF','#8FC6FF'],paw:['#FFB36B'],scroll:['#F3DFB2'],
+ gift:['#FF4D6D','#FFC21A'],gear:['#AEB6C8'],invite:['#6FB3FF'],ticket:['#B07CFF'],pause:['#FFFFFF'],menu:['#FFFFFF'],close:['#fff'],
+ tower:['#B4B4B4','#7E7E86'],curse:['#B05CFF'],perk:['#FFD43B']};
+function ic(n,extra=''){const c=IC[n]||['#fff'];return `<svg class="ic" style="--c1:${c[0]};--c2:${c[1]||c[0]};${extra}"><use href="#i-${n}"/></svg>`}
+function tower(r){return ic('tower',`--c1:${RAR[r]};--c2:${RAR_DK[r]}`)}
+function price(v,bad){return `<span class="price${bad?' bad':''}">${ic('coin')}${v}</span>`}
+const SLOTS=[
+ {r:'Common',e:'sword',g:['E','C','C']},
+ {r:'Rare',e:'bolt',g:['E','A','D']},
+ {r:'Common',e:'sword',g:['E','C','B']},
+ {r:'Rare',e:'splash',g:['F','B','D'],sel:1}];
+
+function lobby(){
+ const menu=[['pack','Inventory','I','#C98A4B'],['bag','Shop','S','#FF5FA2'],['up','Upgrades','U','#46CE6E','9+'],['paw','Pets','P','#FFB36B']];
+ return `<div class="frame"><div class="bg" style="background-image:url(img/03-lobby.jpg)"></div><div class="hud">
+  <div class="rbx"><i></i><i></i><span>Roblox-Topbar</span></div>
+  <div class="cur"><span class="pill">${ic('crown')}1.69K<small>Prestige</small></span><span class="pill">${ic('gem')}0<small>Essence</small></span></div>
+  <div class="mutator"><span class="chip acc">${ic('curse')}Weekly: Turbo Waves · 4d 1h</span></div>
+  <div class="tr"><span class="iconbtn">${ic('scroll')}<span class="badge">2</span></span><span class="iconbtn">${ic('stats')}</span><span class="iconbtn">${ic('gear')}</span></div>
+  <div class="rcol">
+   <span class="btn gold">${ic('gift')}Daily Reward<span class="badge">!</span></span>
+   <span class="btn sec">${ic('invite')}<span class="col">Invite Friends<span class="sub">+15 % Prestige in Co-op</span></span></span>
+   <span class="btn sec">${ic('ticket')}Codes</span>
+  </div>
+  <div class="lmenu menu">${menu.map(m=>`<span class="tile" style="--tc:${m[3]}"><span class="key">${m[2]}</span>${ic(m[0])}<span class="lab">${m[1]}</span>${m[4]?`<span class="badge">${m[4]}</span>`:''}</span>`).join('')}</div>
+  <div class="play"><span class="hint">Walk into a portal or press PLAY</span><span class="btn pos big">PLAY</span>
+   <div class="xp">Lvl 9<span class="track"><i></i></span><small>299 / 565</small></div></div>
+ </div></div>`}
+
+function match(){
+ const slots=[];for(let i=0;i<9;i++){const s=SLOTS[i];
+  slots.push(s?`<span class="slot${s.sel?' sel':''}" style="--rc:${RAR[s.r]}"><span class="n">${i+1}</span>${tower(s.r)}<span class="em">${ic(s.e)}</span><span class="g">${s.g.map(x=>`<span style="color:${GR[x]}">${x}</span>`).join(' ')}</span></span>`
+   :`<span class="slot empty"><span class="n">${i+1}</span></span>`)}
+ return `<div class="frame"><div class="bg" style="background-image:url(img/08-combat.jpg)"></div><div class="hud">
+  <div class="rbx"><i></i><i></i></div>
+  <div class="status"><span class="pill">${ic('heart')}2/10</span><span class="pill">${ic('flag')}Wave 3<small>/ 20</small></span><span class="pill">${ic('skull')}0<small>left</small></span></div>
+  <div class="chips"><span class="chip">${ic('perk')}Perks 0</span><span class="chip neg">${ic('curse')}Curses 1</span><span class="chip acc">Turbo Waves</span></div>
+  <div class="toast">${ic('coin')}+18 Gold<span>· Wave 2 cleared</span></div>
+  <div class="mbtn"><span class="tile" style="--tc:#7886A6"><span class="key">M</span>${ic('menu')}<span class="lab">Menu</span></span></div>
+  <div class="econ"><span class="pill">${ic('coin')}71</span>
+   <span class="btn sec">${ic('dice')}Roll Tower${price(24)}</span>
+   <span class="btn sec">${ic('dice')}Roll Perk${price(42)}</span></div>
+  <div class="bar"><span class="chip">Towers 2/10 · DPS 53</span><div class="slots">${slots.join('')}</div></div>
+  <div class="actions"><span class="btn pos big"><span class="key">Q</span>Start Wave</span>
+   <div class="row1"><span class="seg"><span class="on">1x</span><span>2x</span></span><span class="iconbtn">${ic('pause')}</span></div>
+   <span class="btn neg">End Run</span></div>
+ </div></div>`}
+
+function towerWin(gold){
+ const cost=113, ok=gold>=cost;
+ return `<div class="win" style="--rc:${RAR.Rare}">
+  <div class="win-h"><span class="title"><span>Cannon Tower</span></span><span class="rar" style="--rc:${RAR.Rare}">Rare</span><span class="x">${ic('close')}</span></div>
+  <div class="win-b">
+   <div><div class="portrait" style="--rc:${RAR.Rare}">${tower('Rare')}<span class="em">${ic('splash')}</span></div>
+    <div class="lvl"><span>Level 2 / 5</span><span>${ic('coin')} ${gold}</span></div>
+    <div class="seg5"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+    <div class="target"><span class="arr">◀</span><div>Target<b>First</b></div><span class="arr">▶</span></div></div>
+   <div><div class="nexth">Next: Level 3</div>
+    <div class="srow">${ic('sword')}<span class="k">Damage</span><span class="v">57<em>→</em>77</span><span class="d">+20</span></div>
+    <div class="srow">${ic('target')}<span class="k">Range</span><span class="v">15<em>→</em>16</span><span class="d">+1</span></div>
+    <div class="srow">${ic('bolt')}<span class="k">Fire rate</span><span class="v">0.39<em>→</em>0.42/s</span><span class="d">+8 %</span></div>
+    <div class="srow">${ic('splash')}<span class="k">Splash</span><span class="v">9</span><span class="d"></span></div>
+    <div class="note">Level 3 unlocks the branch choice.</div>
+    <span class="btn upg ${ok?'pos':'dis'}"><span class="key">E</span>Upgrade${price(cost,!ok)}</span>
+    ${ok?'':`<div class="need">Need ${cost-gold} more gold</div>`}</div>
+  </div>
+  <div class="win-f"><span class="btn neg">Sell<span class="price">+47</span></span><span class="mut2">Beispielwerte: Kosten nach GetUpgradeCost (Rare, Stufe 2→3), Stufe-3-Werte geschätzt</span></div>
+ </div>`}
+
+function kit(k){
+ const sw=[['Fläche','--surf'],['Karte','--surf2'],['Auswahl','--surf3'],['Rand','--bd'],['Text 2','--tx2'],['Positiv','--pos'],['Gefahr','--neg'],['Gold','--gold'],['Akzent','--acc'],['XP','--xp']];
+ const icons=['coin','crown','gem','heart','flag','skull','sword','target','bolt','splash','dice','tower','pack','bag','up','stats','paw','scroll','gift','gear','invite','ticket','perk','curse'];
+ const names={coin:'Gold',crown:'Prestige',gem:'Essence',heart:'Leben',flag:'Welle',skull:'Gegner',sword:'Schaden',target:'Reichweite',bolt:'Feuerrate',splash:'Splash',dice:'Würfeln',tower:'Turm',pack:'Inventory',bag:'Shop',up:'Upgrades',stats:'Stats',paw:'Pets',scroll:'Quests',gift:'Daily',gear:'Settings',invite:'Invite',ticket:'Codes',perk:'Perk',curse:'Fluch'};
+ return `<div class="kit">
+  <div class="kitbox"><h3>Farben</h3><div class="sw" id="sw-${k}">${sw.map(s=>`<div><i style="background:var(${s[1]})"></i>${s[0]}<br><span data-var="${s[1]}"></span></div>`).join('')}</div></div>
+  <div class="kitbox"><h3>Knöpfe</h3><div class="btns">
+   <span class="btn pos">Start Wave</span><span class="btn sec">${ic('dice')}Roll Tower${price(24)}</span><span class="btn neg">End Run</span>
+   <span class="btn gold">${ic('gift')}Daily Reward</span><span class="btn dis">Upgrade${price(113,1)}</span></div>
+   <p class="small" style="margin:12px 0 0;color:var(--tx2)">Grün: los, kaufen, Plus · Rot: verkaufen, beenden, zu teuer · Gold: Belohnung, Premium · Grau: geht gerade nicht</p></div>
+  <div class="kitbox"><h3>Seltenheit und Noten</h3><div class="rars">${Object.keys(RAR).map(r=>`<span class="rar" style="--rc:${RAR[r]}">${r}</span>`).join('')}</div>
+   <div class="grades">${Object.keys(GR).map(g=>`<span style="color:${GR[g]}">${g}</span>`).join('')}</div>
+   <p class="small" style="margin:8px 0 0;color:var(--tx2)">Die Seltenheitsfarben kommen aus der TowerConfig. Die Werte-Noten bekommen eine feste Farbskala: gut gold/lila, mittel blau/grau, schlecht orange/rot.</p></div>
+  <div class="kitbox type"><h3>Schrift</h3><div class="h">Wave 3 · Cannon Tower</div><p>Fließtext und Beschriftungen in einer ruhigen Sans. Vier Größen: 13, 16, 22, 30 px.</p></div>
+  <div class="kitbox" style="grid-column:1/-1"><h3>Icon-Satz (ersetzt die 81 Emojis)</h3><div class="icons">${icons.map(n=>`<div>${n==='tower'?tower('Epic'):ic(n)}${names[n]}</div>`).join('')}</div></div>
+ </div>`}
+
+const META={
+ a:{name:'A · Ruhig & klar',v:'Tower Defense Simulator',pro:'Aufgeräumt und erwachsen, passt zum Roguelike und zur dunklen Lobby. Hierarchie entsteht über Größe und Farbe statt über Effekte.',con:'Kann nüchtern wirken, wenn die Icons schwach sind.',cost:'Gering: Die dunkelblaue Basis ist schon da. Farb-Tokens, Verläufe raus, Radien vereinheitlichen, flache Icons.'},
+ b:{name:'B · Bunt & Cartoon',v:'Toilet Tower Defense',pro:'Freundlich und sehr gut lesbar, eine einzige Grundfarbe. Spricht die jüngsten Spieler am stärksten an.',con:'Die düstere Roguelike- und Fluch-Stimmung geht verloren, und die dunkle Lobby passt nicht mehr dazu.',cost:'Hoch: alle Flächen neu, dicke Konturen, Cartoon-Icons. Lobby-Licht und -Farben müssten mit.'},
+ c:{name:'C · Dunkel & krass',v:'Anime Crusaders X',pro:'Wirkt hochwertig und energiegeladen, starke Belohnungsmomente. Fenstertitel als Band, satte Knöpfe mit schwarzem Rand.',con:'Steht und fällt mit der Icon-Qualität. Der Look erinnert ans Anime-Genre.',cost:'Mittel bis hoch: Die dunkle Basis ist da, aber es braucht illustrierte Icons mit dicker Kontur und Text mit Kontur.'}};
+const gold={a:71,b:71,c:71};
+function renderTheme(k){
+ const m=META[k];const el=document.getElementById('tab-'+k);
+ el.innerHTML=`<h2>${m.name} <span class="mut small">· Vorbild: ${m.v}</span></h2>
+  <div class="about"><div class="card"><b>Wirkung</b>${m.pro}</div><div class="card"><b>Risiko</b>${m.con}</div><div class="card"><b>Aufwand</b>${m.cost}</div></div>
+  <h2>Lobby</h2>${lobby()}
+  <ul class="legend"><li>Oben Mitte die Währungen, darunter der Wochen-Mutator als kleiner Chip statt als Kasten.</li><li>Rechts Daily (gold, weil Belohnung), Invite und Codes im gleichen Knopftyp.</li><li>Unten ein großes PLAY, die einzige grüne Fläche auf dem Bildschirm.</li></ul>
+  <h2>Match</h2>${match()}
+  <ul class="legend"><li>Status oben Mitte: Leben, Welle und Gegner. Gold-Belohnungen erscheinen kurz darunter.</li><li>Links nur noch „Menu“, unten links Gold und die beiden Würfel-Knöpfe mit Preis.</li><li>Hotbar: Rahmen in Seltenheitsfarbe, die drei Werte-Noten in fester Farbskala, das Typ-Icon oben rechts.</li><li>Rechts das große „Start Wave“, Tempo und Pause, „End Run“ klein und rot.</li></ul>
+  <h2>Turm-Fenster</h2><div id="tw-${k}">${towerWin(gold[k])}</div>
+  <button class="demo" data-k="${k}">Gold umschalten (71 / 150): Preis rot ↔ Knopf grün</button>
+  <h2>Bausteine</h2>${kit(k)}`;
+ const cs=getComputedStyle(el);
+ el.querySelectorAll('[data-var]').forEach(s=>{s.textContent=cs.getPropertyValue(s.dataset.var).trim().replace(/^linear-gradient.*$/,'Verlauf')});
+}
+['a','b','c'].forEach(renderTheme);
+function openTab(id){
+ if(!document.getElementById('tab-'+id))return;
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));
+ document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+id));
+}
+openTab(location.hash.slice(1));
+document.addEventListener('click',e=>{
+ const t=e.target.closest('#tabs button');
+ if(t){openTab(t.dataset.t);history.replaceState(null,'','#'+t.dataset.t);window.scrollTo({top:0})}
+ const d=e.target.closest('.demo');
+ if(d){const k=d.dataset.k;gold[k]=gold[k]===71?150:71;document.getElementById('tw-'+k).innerHTML=towerWin(gold[k])}
+});
+</script>
+</body>
+</html>
