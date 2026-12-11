@@ -61,6 +61,11 @@ Playtest steht noch aus.
       Close und die Icon-Leiste (nur Hoehe); Growth-Rail wird auf Touch auf
       44 echte px vergroessert und neu gestapelt. Offen: DevPanel,
       ResumeBanner, Icon-Breite.
+- [ ] **Lobby-HUD deckt auf A06 zu viel Welt ab** (Befund Lobby-Thread).
+      Umgesetzt (Code, Playtest offen): Growth-Rail auf Handys (Viewport
+      < 450 px hoch) nur noch als Icon-Kacheln; Daily oeffnet sich dort beim
+      Join nicht mehr automatisch, der rote Punkt zeigt die Belohnung an.
+      Danach im Test pruefen: Hinweiszeile + PLAY + XP-Balken unten.
 - [ ] **DevPanel-Hammer ueberdeckt auf A06 die Lebens-Pill** (oben links).
 
 ## Hoch
